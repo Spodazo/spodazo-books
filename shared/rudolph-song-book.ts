@@ -2,7 +2,7 @@ import { RUDOLPH_STORY_LAST_WORD_END_AT } from "./rudolph-story-sync";
 
 /** Rudolph v3 PDF sing-along (28 leaves). Story pages 1–19 map to PDF pages 6–24. */
 export const RUDOLPH_SONG_AUDIO_ASSET = "rudolph-the-red-nosed-reindeer.mp3";
-export const RUDOLPH_SONG_AUDIO_URL = `/media/audio/${RUDOLPH_SONG_AUDIO_ASSET}?v=20261102`;
+export const RUDOLPH_SONG_AUDIO_URL = `/media/audio/${RUDOLPH_SONG_AUDIO_ASSET}?v=20261204`;
 
 export const RUDOLPH_PDF_PAGE_COUNT = 28;
 /** Printed story page 1 (“Up on the silver hills…”) is PDF page 6. */
@@ -17,10 +17,10 @@ export const RUDOLPH_SONG_FIRST_PDF_PAGE = 1 + RUDOLPH_STORY_PAGE_OFFSET;
 export const RUDOLPH_SONG_LAST_PDF_PAGE = 19 + RUDOLPH_STORY_PAGE_OFFSET;
 /**
  * Numbered page 12 stays on screen until the held “all” has finished.
- * That note runs about nine seconds, ending near 249s on the v2 recording. The turn is locked to 249s.
+ * On this recording that note ends at 249.3s. The turn is locked to that moment.
  */
 export const RUDOLPH_PAGE12_HOLD_PDF_PAGE = 12 + RUDOLPH_STORY_PAGE_OFFSET;
-export const RUDOLPH_PAGE12_HOLD_UNTIL = 249;
+export const RUDOLPH_PAGE12_HOLD_UNTIL = 249.3;
 
 /** Outro leaves after the song (PDF pages 25–28). The boy at the window is PDF page 27; 28 is the back cover. */
 export const RUDOLPH_SONG_OUTRO_FIRST_PDF_PAGE = RUDOLPH_SONG_LAST_PDF_PAGE + 1;
@@ -42,30 +42,32 @@ export function rudolphPdfPageForStoryPage(storyPage: number): number {
 
 /**
  * Seconds when each PDF page from the first interior leaf (2) through the last lyric leaf (24) should appear.
- * Timed to Rudolph-the-red-nosed-reindeer.mp3: the introduction holds longest on the preface,
- * numbered page 1 arrives with the first verse. Numbered page 12 stays through the nine-second “all.”
+ * Timed to the current Rudolph-the-red-nosed-reindeer.mp3: the introduction holds longest
+ * on the preface, and numbered page 1 arrives with the first verse. Each later lyric
+ * page turns when the previous page’s last note has finished. Numbered page 12 stays
+ * through the held “all.”
  */
 export const RUDOLPH_SONG_PAGE_CUES: readonly number[] = [
   0,
   2.1,
-  5.3,
-  10.2,
-  23.5,
-  44.2,
-  77.1,
-  107.2,
-  110.7,
-  128.9,
-  130.4,
-  149.2,
-  172,
-  181,
-  202.3,
-  225.8,
-  250,
-  261.6,
-  280.4,
-  299.1,
+  5.4,
+  10.4,
+  23.9,
+  42.3,
+  74.8,
+  103.8,
+  105.9,
+  123.8,
+  125.8,
+  145.8,
+  167.8,
+  178.8,
+  197.8,
+  218.8,
+  249.3,
+  252,
+  273.8,
+  295.8,
   RUDOLPH_STORY_LAST_WORD_END_AT[16]!,
   RUDOLPH_STORY_LAST_WORD_END_AT[17]!,
   RUDOLPH_STORY_LAST_WORD_END_AT[18]!,
@@ -74,11 +76,11 @@ export const RUDOLPH_SONG_PAGE_CUES: readonly number[] = [
 /** Seconds when the last sung words finish. The End, the cast, and the boy at the window follow. */
 export const RUDOLPH_SONG_LAST_WORD_AT = RUDOLPH_STORY_LAST_WORD_END_AT[19]!;
 /** Recorded length of Rudolph-the-red-nosed-reindeer.mp3 (seconds). */
-export const RUDOLPH_SONG_DURATION = 413.36;
+export const RUDOLPH_SONG_DURATION = 396.92;
 
 /** Outro turns. The cast / window leaf holds, then the back cover (28). */
-/** Cast / window outro leaf (PDF page 27) on the v2 recording. */
-export const RUDOLPH_SONG_CAST_AT = 404.2;
+/** Cast / window outro leaf (PDF page 27) on the current recording. */
+export const RUDOLPH_SONG_CAST_AT = 387.9;
 
 export const RUDOLPH_SONG_OUTRO_CUES: readonly [number, number][] = [
   [RUDOLPH_SONG_LAST_WORD_AT - 1, 25],

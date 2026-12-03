@@ -27,10 +27,10 @@ test("Rudolph story pages map onto the v3 PDF", () => {
     assert.ok(RUDOLPH_SONG_PAGE_CUES[i] > RUDOLPH_SONG_PAGE_CUES[i - 1]);
   }
   assert.equal(rudolphSongCueForPdfPage(RUDOLPH_MUSIC_START_PDF_PAGE), 0);
-  assert.equal(rudolphSongCueForPdfPage(RUDOLPH_SONG_FIRST_PDF_PAGE), 23.5);
-  assert.equal(rudolphSongCueForPdfPage(rudolphPdfPageForStoryPage(13)), 250);
+  assert.equal(rudolphSongCueForPdfPage(RUDOLPH_SONG_FIRST_PDF_PAGE), 23.9);
+  assert.equal(rudolphSongCueForPdfPage(rudolphPdfPageForStoryPage(13)), 249.3);
   assert.equal(rudolphSingAlongConfig("/").pageHold.pdfPage, rudolphPdfPageForStoryPage(12));
-  assert.equal(rudolphSingAlongConfig("/").pageHold.until, 249);
+  assert.equal(rudolphSingAlongConfig("/").pageHold.until, 249.3);
 });
 
 test("the preface holds the longest part of the introduction", () => {
@@ -51,25 +51,24 @@ test("Rudolph sing-along follows the recording through the outro", () => {
   assert.equal(rudolphSongPdfPageForTime(0), RUDOLPH_MUSIC_START_PDF_PAGE);
   assert.equal(rudolphSongPdfPageForTime(12), RUDOLPH_PREFACE_PDF_PAGE);
   assert.equal(rudolphSongPdfPageForTime(24.2), rudolphPdfPageForStoryPage(1));
-  assert.equal(rudolphSongPdfPageForTime(45.2), rudolphPdfPageForStoryPage(2));
-  assert.equal(rudolphSongPdfPageForTime(76), rudolphPdfPageForStoryPage(2));
-  assert.equal(rudolphSongPdfPageForTime(77.5), rudolphPdfPageForStoryPage(3));
-  assert.equal(rudolphSongPdfPageForTime(129.5), rudolphPdfPageForStoryPage(6));
-  assert.equal(rudolphSongPdfPageForTime(131.2), rudolphPdfPageForStoryPage(7));
+  assert.equal(rudolphSongPdfPageForTime(43), rudolphPdfPageForStoryPage(2));
+  assert.equal(rudolphSongPdfPageForTime(74), rudolphPdfPageForStoryPage(2));
+  assert.equal(rudolphSongPdfPageForTime(75.2), rudolphPdfPageForStoryPage(3));
+  assert.equal(rudolphSongPdfPageForTime(124.5), rudolphPdfPageForStoryPage(6));
+  assert.equal(rudolphSongPdfPageForTime(126.2), rudolphPdfPageForStoryPage(7));
   assert.equal(rudolphSongPdfPageForTime(248), rudolphPdfPageForStoryPage(12));
-  assert.equal(rudolphSongPdfPageForTime(250.2), rudolphPdfPageForStoryPage(13));
-  assert.equal(rudolphSongPdfPageForTime(262.5), rudolphPdfPageForStoryPage(14));
-  assert.equal(rudolphSongPdfPageForTime(299.5), rudolphPdfPageForStoryPage(16));
-  assert.equal(rudolphSongPdfPageForTime(328), rudolphPdfPageForStoryPage(16));
-  assert.equal(rudolphSongPdfPageForTime(329), rudolphPdfPageForStoryPage(17));
-  assert.equal(rudolphSongPdfPageForTime(353), rudolphPdfPageForStoryPage(18));
-  assert.equal(rudolphSongPdfPageForTime(378), RUDOLPH_SONG_LAST_PDF_PAGE);
+  assert.equal(rudolphSongPdfPageForTime(249.6), rudolphPdfPageForStoryPage(13));
+  assert.equal(rudolphSongPdfPageForTime(252.4), rudolphPdfPageForStoryPage(14));
+  assert.equal(rudolphSongPdfPageForTime(296.2), rudolphPdfPageForStoryPage(16));
+  assert.equal(rudolphSongPdfPageForTime(318), rudolphPdfPageForStoryPage(17));
+  assert.equal(rudolphSongPdfPageForTime(338), rudolphPdfPageForStoryPage(18));
+  assert.equal(rudolphSongPdfPageForTime(360), RUDOLPH_SONG_LAST_PDF_PAGE);
   assert.equal(rudolphSongPdfPageForTime(RUDOLPH_SONG_LAST_WORD_AT), 25);
-  assert.equal(rudolphSongPdfPageForTime(403.5), 26);
+  assert.equal(rudolphSongPdfPageForTime(387), 26);
   assert.equal(RUDOLPH_SONG_CAST_HOLD, 10);
-  assert.equal(RUDOLPH_SONG_BACK_COVER_AT, 414.2);
-  assert.equal(rudolphSongPdfPageForTime(405), 27);
-  assert.equal(rudolphSongPdfPageForTime(412), 27);
+  assert.equal(RUDOLPH_SONG_BACK_COVER_AT, 397.9);
+  assert.equal(rudolphSongPdfPageForTime(390), 27);
+  assert.equal(rudolphSongPdfPageForTime(396), 27);
   assert.equal(rudolphSongPdfPageForTime(RUDOLPH_SONG_DURATION), 27);
   assert.equal(rudolphSongPdfPageForTime(RUDOLPH_SONG_BACK_COVER_AT), 28);
   assert.equal(rudolphSingAlongConfig("/").firstPage, RUDOLPH_MUSIC_START_PDF_PAGE);

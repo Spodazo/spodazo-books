@@ -1,6 +1,6 @@
 /**
  * Numbered story pages 16–19: last sung word on the page (turn after that note ends).
- * Used with scripts/rudolph-sync-story-cues.mjs against the v2 MP3.
+ * Used with scripts/rudolph-sync-story-cues.mjs against the current MP3.
  */
 export const RUDOLPH_STORY_LAST_WORDS: Readonly<Record<number, string>> = {
   16: "light",
@@ -9,12 +9,12 @@ export const RUDOLPH_STORY_LAST_WORDS: Readonly<Record<number, string>> = {
   19: "night",
 };
 
-/** v2 recording: when each last word’s note finishes (seconds). Pages 1–15 use RUDOLPH_SONG_PAGE_CUES. */
+/** Current recording: when each last word’s note finishes (seconds). */
 export const RUDOLPH_STORY_LAST_WORD_END_AT: Readonly<Partial<Record<number, number>>> = {
-  16: 328.5,
-  17: 352.6,
-  18: 377.4,
-  19: 402.1,
+  16: 317.8,
+  17: 337.8,
+  18: 359.8,
+  19: 385.8,
 };
 
 /** PDF page when numbered story page N first appears (story page N−1 last word has finished). */
