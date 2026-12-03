@@ -474,46 +474,26 @@ async function main() {
       if (win && !win.__rudolphSmoothTurn) {
         win.__rudolphSmoothTurn = true;
         const original = win.Element.prototype.animate;
-        const smooth = "cubic-bezier(0.05, 0.42, 0.95, 0.58)";
-        let turns = 0;
-        let lastTurnAt = 0;
-        const fadeSnow = () => {
-          const snow = doc.getElementById("rudolph-snow");
-          if (!snow || snow.dataset.fading === "1") return;
-          snow.dataset.fading = "1";
-          snow.style.transition = "opacity 1.6s ease";
-          snow.style.opacity = "0";
-          win.setTimeout(() => {
-            const ctx = snow.getContext("2d");
-            if (ctx) {
-              ctx.clearRect(0, 0, snow.width, snow.height);
-              const stop = () => {};
-              ctx.clearRect = stop;
-              ctx.beginPath = stop;
-              ctx.arc = stop;
-              ctx.fill = stop;
-              ctx.setTransform = stop;
-            }
-            snow.style.display = "none";
-          }, 1700);
-        };
-        const noteTurn = (next) => {
-          if (!next || typeof next.duration !== "number" || next.duration < 600) return;
-          const now = Date.now();
-          if (now - lastTurnAt < 500) return;
-          lastTurnAt = now;
-          turns += 1;
-          if (turns === 2) win.setTimeout(fadeSnow, next.duration + 80);
-        };
+        // Linger through the edge-on middle, where rotateY looks fastest,
+        // and give the curl a little longer so it does not snap.
+        const smooth = "cubic-bezier(0.22, 0.16, 0.78, 0.84)";
+        const turnMs = 1800;
+        let stackTimer = 0;
         win.Element.prototype.animate = function (frames, options) {
           const next = options && typeof options === "object" ? Object.assign({}, options) : options;
           if (next && typeof next.duration === "number" && next.duration >= 600 && next.duration <= 1600) {
-            // rotateY looks fastest when the page is edge-on. This curve
-            // lingers through that middle so the curl does not jump.
-            next.duration = 1300;
+            next.duration = turnMs;
             next.easing = smooth;
+            if (!stackTimer) {
+              stackTimer = win.setTimeout(() => {
+                stackTimer = 0;
+                for (const id of ["stackL", "stackR"]) {
+                  const stack = doc.getElementById(id);
+                  if (stack) stack.style.transition = "width " + turnMs + "ms " + smooth;
+                }
+              }, 0);
+            }
           }
-          noteTurn(next);
           return original.call(this, frames, next);
         };
       }
