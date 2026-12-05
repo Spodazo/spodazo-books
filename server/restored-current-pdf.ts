@@ -7,7 +7,7 @@ import { applyReplacementPdf, enqueuePdfReplace } from "./replace-book-pdf";
 import type { BookStore } from "./storage";
 
 /** Restored songbook, rebuilt from the album that used to be called Be Thou My Vision. */
-export const RESTORED_SONGBOOK_SHA256 = "b914184bc74dfc3b7a5cccdc189f5e52e538137aa005e5aab7f9888d10c8b2d1";
+export const RESTORED_SONGBOOK_SHA256 = "eef049f6579d4f64e95582a1e2d7e355d82c32d75ef118848e4e09e0412f7113";
 
 const BOOK_SLUG = "Be-Thou-My-Vision";
 
