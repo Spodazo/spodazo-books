@@ -10,6 +10,7 @@ import { ensureDataDirs, syncBundledMedia } from "./paths";
 import { ensureSessionTable, sessionMiddleware } from "./session";
 import { ensureBeThouMyVisionCatalog } from "./be-thou-my-vision-catalog";
 import { ensureEchoesCurrentPdf } from "./echoes-current-pdf";
+import { ensureRestoredCurrentPdf } from "./restored-current-pdf";
 import { refreshImportedPdfIndexLinks } from "./pdf-index-links-refresh";
 import { ensureRudolphOneUpDisplay } from "./rudolph-one-up-migration";
 import { ensureRudolphPublicSlug } from "./rudolph-slug";
@@ -169,6 +170,9 @@ async function start() {
     });
     void ensureEchoesCurrentPdf(store).catch((err) => {
       console.error("[catalog] Echoes songbook update failed:", err);
+    });
+    void ensureRestoredCurrentPdf(store).catch((err) => {
+      console.error("[catalog] Restored songbook update failed:", err);
     });
   });
 }

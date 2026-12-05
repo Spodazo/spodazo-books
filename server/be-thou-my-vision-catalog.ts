@@ -8,9 +8,9 @@ function catalogPayload(sortOrder: number) {
   const pages = bundledFlipbookPages(BE_THOU_SLUG, "/");
   return {
     slug: BE_THOU_SLUG,
-    title: "Be Thou My Vision",
-    tagline: "Songs of contemplation and adoration.",
-    author: "Brody Vale & Eden Blue",
+    title: "Restored",
+    tagline: "Songs of contemplation and adoration",
+    author: "Brody Kinloch, with the Eden Blue Collective",
     date: "5 Oct 2026",
     cover: COVER_ASSET,
     color: "honey",
