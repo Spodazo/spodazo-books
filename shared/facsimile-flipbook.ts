@@ -55,16 +55,23 @@ export function shouldUseFacsimileFlipbook(book: {
   );
 }
 
-/** Cover on the right, then paired leaves. The back cover sits alone on the right, with no facing page. */
+/**
+ * Cover on the right, then paired leaves.
+ * An even book ends with the back cover alone.
+ * An odd book sets the back cover opposite the last page. A hidden blank there
+ * has no leaf to turn, so the book stops before the back cover.
+ */
 export function facsimileSpreads(pageCount: number): [number, number][] {
   const n = Math.max(0, Math.floor(Number(pageCount) || 0));
   if (n < 1) return [];
   const spreads: [number, number][] = [[0, 1]];
   if (n === 1) return spreads;
-  for (let i = 2; i < n; i += 2) {
-    spreads.push([i, i + 1 < n ? i + 1 : 0]);
+  const lastPairStart = n % 2 === 1 ? n - 1 : n;
+  for (let i = 2; i < lastPairStart; i += 2) {
+    spreads.push([i, i + 1]);
   }
-  spreads.push([0, n]);
+  if (n % 2 === 1) spreads.push([n - 1, n]);
+  else spreads.push([0, n]);
   return spreads;
 }
 
