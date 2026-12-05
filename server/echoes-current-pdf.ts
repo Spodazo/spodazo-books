@@ -7,7 +7,7 @@ import { applyReplacementPdf, enqueuePdfReplace } from "./replace-book-pdf";
 import type { BookStore } from "./storage";
 
 /** Echoes of Storms songbook rebuilt from the revised 14-song album. */
-export const ECHOES_SONGBOOK_SHA256 = "af788fac0caf1f4523f8b669400d481d699dd1cdb5bb48435a5af1918362dfc6";
+export const ECHOES_SONGBOOK_SHA256 = "ba2b192bfa61bb208a9d517df855d9985cc8a60f3aae391be178b77410e27ff0";
 
 export function bundledEchoesPdfPath(): string {
   return path.resolve(process.cwd(), "media/pdfs/echoes-of-storms-songbook.pdf");
