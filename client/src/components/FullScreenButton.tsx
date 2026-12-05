@@ -29,16 +29,9 @@ export default function FullScreenButton() {
       className="fullscreen-toggle"
       aria-pressed={active}
       aria-label={active ? "Exit full screen" : "Full screen"}
-      title={active ? "Exit full screen" : "Full screen. The first tap also does this."}
+      title={active ? "Exit full screen" : "Full screen"}
       onClick={() => {
-        const api = window.spodazoFullscreen;
-        if (fullscreenElement()) {
-          if (api) api.exit();
-          else exitFullscreen();
-          return;
-        }
-        if (api) api.held = false;
-        if (api) api.enter();
+        if (fullscreenElement()) exitFullscreen();
         else enterFullscreen();
       }}
     >

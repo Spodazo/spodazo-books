@@ -1,19 +1,3 @@
-const FULLSCREEN_KEY = "spodazo-fullscreen";
-
-export type FullscreenDefault = {
-  held: boolean;
-  active: () => boolean;
-  wanted: () => boolean;
-  enter: () => void;
-  exit: () => void;
-};
-
-declare global {
-  interface Window {
-    spodazoFullscreen?: FullscreenDefault;
-  }
-}
-
 type FullscreenEl = HTMLElement & {
   webkitRequestFullscreen?: () => void;
 };
@@ -22,33 +6,6 @@ type FullscreenDoc = Document & {
   webkitFullscreenElement?: Element | null;
   webkitExitFullscreen?: () => void;
 };
-
-/**
- * Full screen is the default. Browsers still reject it until a click or tap,
- * so a missing choice stays on and only an explicit "0" turns it off.
- * The Mac green button is not this switch.
- */
-export function wantsFullscreen(stored: string | null, active: boolean, held = false, admin = false): boolean {
-  if (held || admin || active) return false;
-  return stored !== "0";
-}
-
-export function readFullscreenPreference(): boolean {
-  try {
-    return localStorage.getItem(FULLSCREEN_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-export function writeFullscreenPreference(on: boolean): void {
-  try {
-    if (on) localStorage.setItem(FULLSCREEN_KEY, "1");
-    else localStorage.removeItem(FULLSCREEN_KEY);
-  } catch {
-    /* private mode */
-  }
-}
 
 export function fullscreenElement(): Element | null {
   const doc = document as FullscreenDoc;

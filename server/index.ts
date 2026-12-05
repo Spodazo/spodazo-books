@@ -102,7 +102,6 @@ async function start() {
         setHeaders(res, filePath) {
           if (
             filePath.endsWith(".html") ||
-            filePath.endsWith(`${path.sep}fullscreen-default.js`) ||
             filePath.includes(`${path.sep}flipbooks${path.sep}`)
           ) {
             res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");

@@ -131,10 +131,6 @@ export default function BookPage() {
           src={bundledSrc}
           allow="fullscreen"
           allowFullScreen
-          onLoad={(event) => {
-            const doc = event.currentTarget.contentDocument;
-            doc?.addEventListener("pointerdown", () => window.spodazoFullscreen?.enter(), true);
-          }}
         />
       </div>
     );
