@@ -12,6 +12,30 @@
   var LAST = SP.length - 1;
   var LIBRARY = cfg.libraryUrl || "/";
   var PAGE_LINKS = cfg.pageLinks && typeof cfg.pageLinks === "object" ? cfg.pageLinks : {};
+  var DESKTOP_PAGES = PAGES;
+  var DESKTOP_SPREADS = SP;
+  var DESKTOP_LINKS = PAGE_LINKS;
+  var MOBILE_PAGES = Array.isArray(cfg.mobilePages) ? cfg.mobilePages : [];
+  var MOBILE_SPREADS = Array.isArray(cfg.mobileSpreads) && cfg.mobileSpreads.length ? cfg.mobileSpreads : [[0, 1]];
+  var MOBILE_LINKS = cfg.mobilePageLinks && typeof cfg.mobilePageLinks === "object" ? cfg.mobilePageLinks : {};
+  var phoneEdition = false;
+
+  function wantPhoneEdition(W, H) {
+    return MOBILE_PAGES.length > 0 && Math.min(W, H) > 0 && Math.min(W, H) <= 520;
+  }
+
+  function usePhoneEdition(phone) {
+    if (phone === phoneEdition) return;
+    phoneEdition = phone;
+    PAGES = phone ? MOBILE_PAGES : DESKTOP_PAGES;
+    IMAGES = PAGES.length;
+    TOTAL = IMAGES;
+    SP = phone ? MOBILE_SPREADS : DESKTOP_SPREADS;
+    LAST = SP.length - 1;
+    PAGE_LINKS = phone ? MOBILE_LINKS : DESKTOP_LINKS;
+    idx = 0;
+    pg = 0;
+  }
   var SING = cfg.singAlong && typeof cfg.singAlong === "object" ? cfg.singAlong : null;
   var VIDEO = cfg.video === true;
 
@@ -1139,6 +1163,7 @@
       }
       else { idx = spreadIndexForPage(pg + 1); }
     }
+    usePhoneEdition(wantPhoneEdition(W, H));
     var m = VIDEO ? Math.round(H * 0.055) : (single ? Math.max(12, Math.round(H * 0.03)) : 2);
     var avail = H - 2 * m;
     if (single) {

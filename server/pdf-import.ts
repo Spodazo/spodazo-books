@@ -15,7 +15,7 @@ import { detectPdfIndexLinks, type PdfIndexPageInput, type PageJumpLink } from "
 import { imagesDir, revisionPageFileName, writeExclusiveFile } from "./paths";
 import { imageUrl, pdfUrl } from "./media";
 
-const MAX_PAGES = 100;
+const MAX_PAGES = 180;
 const MAX_BYTES = 80 * 1024 * 1024;
 
 export type ImportedPdfPage = {

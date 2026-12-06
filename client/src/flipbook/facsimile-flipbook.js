@@ -39,6 +39,7 @@ export function createFacsimileFlipbookDocument(book, { libraryUrl = "/", baseUr
     siteRoot = "/";
   }
   const singAlong = isRudolphBook(book) ? rudolphSingAlongConfig(siteRoot) : null;
+  const mobilePages = facsimilePageUrls(book.mobilePages || []).map((url) => pageHref(url, baseUrl)).filter(Boolean);
   const config = {
     title,
     pages,
@@ -47,6 +48,11 @@ export function createFacsimileFlipbookDocument(book, { libraryUrl = "/", baseUr
     libraryUrl,
     pageLinks: facsimilePageLinks(book.pages || []),
     singAlong,
+    ...(mobilePages.length ? {
+      mobilePages,
+      mobileSpreads: facsimileSpreads(mobilePages.length),
+      mobilePageLinks: facsimilePageLinks(book.mobilePages || []),
+    } : {}),
   };
   const soundBtn = singAlong
     ? '<button type="button" id="soundBtn" class="rudolph-sound" hidden aria-label="Start Music" aria-pressed="false">Start Music</button>'

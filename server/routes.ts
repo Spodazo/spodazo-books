@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import multer from "multer";
 import { readFlipbookIndex, sendFlipbookHtml } from "./flipbook-cache";
+import { mobilePagesForSlug } from "./mobile-songbook";
 import { revisedFlipbookForDir } from "./revised-flipbook";
 import { rudolphLegacyRedirect } from "../shared/rudolph";
 import { normalizeBookPage, slugify, uniqueSlug } from "../shared/seed-data";
@@ -292,7 +293,8 @@ export function registerRoutes(app: Express): void {
       res.status(404).json({ error: "Book not found" });
       return;
     }
-    sendNoStoreJson(res, book);
+    const mobilePages = mobilePagesForSlug(book.slug);
+    sendNoStoreJson(res, mobilePages ? { ...book, mobilePages } : book);
   });
 
   app.get("/api/admin/me", (req, res) => {

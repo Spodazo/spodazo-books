@@ -3,11 +3,13 @@ import fs from "fs";
 import path from "path";
 import { localPdfPath } from "./media";
 import { dataDir, pdfsDir } from "./paths";
+import { ensureMobileEdition } from "./mobile-songbook";
 import { applyReplacementPdf, enqueuePdfReplace } from "./replace-book-pdf";
 import type { BookStore } from "./storage";
 
 /** Echoes of Storms songbook rebuilt from the revised 14-song album. */
-export const ECHOES_SONGBOOK_SHA256 = "a0743db043726bc4a18c6649ac29d61d5b5c1c4e1ed14e7337e2c7fa97e0dcdc";
+export const ECHOES_SONGBOOK_SHA256 = "be73c3a5c5a9812e92bd59cbec6c3661f6e4ae2b0f74b9764f0157da2b07d0b0";
+export const ECHOES_MOBILE_SHA256 = "62d22d02025a5b11949d37b0a2594636aec94bbb4ba5dc2320d0350054de361b";
 
 export function bundledEchoesPdfPath(): string {
   return path.resolve(process.cwd(), "media/pdfs/echoes-of-storms-songbook.pdf");
@@ -39,6 +41,7 @@ export async function ensureEchoesCurrentPdf(store: BookStore): Promise<void> {
   if (!fs.existsSync(bundled)) return;
   const book = await store.getBookBySlug("echoes-of-storms-songbook");
   if (!book) return;
+  await ensureMobileEdition("echoes-of-storms-songbook", "echoes-of-storms-songbook-mobile.pdf", ECHOES_MOBILE_SHA256);
   const currentPath = book.pdf ? localPdfPath(book.pdf) : null;
   const currentSha = currentPath && fs.existsSync(currentPath) ? fileSha256(currentPath) : null;
   const marker = markerPath();

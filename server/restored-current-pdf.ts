@@ -3,11 +3,13 @@ import fs from "fs";
 import path from "path";
 import { localPdfPath } from "./media";
 import { dataDir, pdfsDir } from "./paths";
+import { ensureMobileEdition } from "./mobile-songbook";
 import { applyReplacementPdf, enqueuePdfReplace } from "./replace-book-pdf";
 import type { BookStore } from "./storage";
 
 /** Restored songbook, rebuilt from the album that used to be called Be Thou My Vision. */
-export const RESTORED_SONGBOOK_SHA256 = "9cc7db5260609e9a41c9aa3799b59fdd22f177b8501436ce680ad42f28a04d1b";
+export const RESTORED_SONGBOOK_SHA256 = "1022ab5bc18e26b8f9e5602702c9bab32734e49342749300aeed861a9697a86f";
+export const RESTORED_MOBILE_SHA256 = "f9b1d9c4fca2ee17212d2d9c03e57c20e8af518efec52c095d4f0925e68fad26";
 
 const BOOK_SLUG = "Be-Thou-My-Vision";
 
@@ -35,6 +37,7 @@ export function shouldApplyBundledRestored(currentSha: string | null, markerExis
 export async function ensureRestoredCurrentPdf(store: BookStore): Promise<void> {
   const book = await store.getBookBySlug(BOOK_SLUG);
   if (!book) return;
+  await ensureMobileEdition(BOOK_SLUG, "restored-songbook-mobile.pdf", RESTORED_MOBILE_SHA256);
   if (book.title !== "Restored" || book.tagline !== "Songs of contemplation and adoration") {
     await store.updateBook(book.id, {
       title: "Restored",

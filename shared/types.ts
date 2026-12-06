@@ -99,6 +99,8 @@ export type PublicBook = Book & {
   coverUrl: string;
   pdfUrl: string;
   pageCount: number;
+  /** Phone edition of Echoes or Restored. Absent for every other book, including Rudolph. */
+  mobilePages?: BookPage[];
 };
 
 export type BookListItem = {
