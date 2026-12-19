@@ -94,7 +94,7 @@ test("Rudolph sing-along cues match shared/rudolph-song-book.ts", async () => {
   );
   const engine = await readFile(new URL("../client/src/flipbook/facsimile-flipbook-engine.js", import.meta.url), "utf8");
   const mount = await readFile(new URL("../client/src/flipbook/facsimile-flipbook.js", import.meta.url), "utf8");
-  assert.match(html, /var SONG_FIRST = 2, SONG_END = 24/);
+  assert.match(html, /var SONG_FIRST = 2, SONG_END = 25/);
   const found = html.match(/var SONG_CUES = \[([\d.,\s]+)\]/)?.[1] || "";
   assert.deepEqual(
     found.split(",").map((n) => Number(n.trim())),

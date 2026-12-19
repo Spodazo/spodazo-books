@@ -6,15 +6,17 @@ import { dataDir, pdfsDir } from "./paths";
 import { applyReplacementPdf, enqueuePdfReplace } from "./replace-book-pdf";
 import type { BookStore } from "./storage";
 
-/** Desktop upload “Rudolph the Red Nosed Reindeer -v1.pdf” (28 pages). */
-export const RUDOLPH_V3_SHA256 = "8ad1c427abfa9f8029b823454f18d9a3ad4e31bb96db0e4a15208bd50cdad0ba";
+/** Revised Rudolph PDF, cropped to the 190 × 228 mm page (28 pages). */
+export const RUDOLPH_V4_SHA256 = "5ecacf89c34bf2a3f7085b364b502ba21b30f8de3825d2cf1e1e2630c21b57c9";
+/** @deprecated Use RUDOLPH_V4_SHA256 */
+export const RUDOLPH_V3_SHA256 = RUDOLPH_V4_SHA256;
 
 export function bundledRudolphPdfPath(): string {
-  return path.resolve(process.cwd(), "media/pdfs/rudolph-v3.pdf");
+  return path.resolve(process.cwd(), "media/pdfs/rudolph-v4.pdf");
 }
 
 function markerPath(): string {
-  return path.join(dataDir(), `rudolph-pdf-${RUDOLPH_V3_SHA256.slice(0, 12)}.applied`);
+  return path.join(dataDir(), `rudolph-pdf-${RUDOLPH_V4_SHA256.slice(0, 12)}.applied`);
 }
 
 export function fileSha256(filePath: string): string {
@@ -28,12 +30,12 @@ export function fileSha256(filePath: string): string {
  * is left alone. The same v3 file is skipped.
  */
 export function shouldApplyBundledRudolph(currentSha: string | null, markerExists: boolean): boolean {
-  if (currentSha === RUDOLPH_V3_SHA256) return false;
+  if (currentSha === RUDOLPH_V4_SHA256) return false;
   if (markerExists) return false;
   return true;
 }
 
-/** Put the uploaded v3 PDF on the live Rudolph book if that upload never landed. */
+/** Put the revised Rudolph PDF on the live book once. */
 export async function ensureRudolphCurrentPdf(store: BookStore): Promise<void> {
   const bundled = bundledRudolphPdfPath();
   if (!fs.existsSync(bundled)) return;
@@ -47,16 +49,16 @@ export async function ensureRudolphCurrentPdf(store: BookStore): Promise<void> {
   const marker = markerPath();
   if (!shouldApplyBundledRudolph(currentSha, fs.existsSync(marker))) return;
 
-  const destName = `rudolph-v3-${RUDOLPH_V3_SHA256.slice(0, 12)}.pdf`;
+  const destName = `rudolph-v4-${RUDOLPH_V4_SHA256.slice(0, 12)}.pdf`;
   const dest = path.join(pdfsDir(), destName);
   await fs.promises.mkdir(pdfsDir(), { recursive: true });
-  if (!fs.existsSync(dest) || fileSha256(dest) !== RUDOLPH_V3_SHA256) {
+  if (!fs.existsSync(dest) || fileSha256(dest) !== RUDOLPH_V4_SHA256) {
     await fs.promises.copyFile(bundled, dest);
   }
-  const revision = `v3${RUDOLPH_V3_SHA256.slice(0, 8)}`;
+  const revision = `v4${RUDOLPH_V4_SHA256.slice(0, 8)}`;
   console.log("[catalog] Rudolph revised PDF was not the saved PDF. Rendering that upload onto the book.");
   enqueuePdfReplace(book.id, async () => {
-    const saved = await applyReplacementPdf(store, book.id, dest, "Rudolph the Red Nosed Reindeer -v1.pdf", revision);
+    const saved = await applyReplacementPdf(store, book.id, dest, "Rudolph the Red Nosed Reindeer.pdf", revision);
     await fs.promises.mkdir(dataDir(), { recursive: true });
     await fs.promises.writeFile(marker, `${saved.pdf}\n`);
     console.log(`[catalog] Rudolph is now ${saved.pageCount} pages from the revised PDF`);
