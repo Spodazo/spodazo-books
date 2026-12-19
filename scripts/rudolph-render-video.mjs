@@ -16,7 +16,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { FACSIMILE_A4_RATIO, facsimileSpreads, FLIPBOOK_NAVY } from "../shared/facsimile-flipbook.ts";
-import { rudolphSingAlongConfig, RUDOLPH_SONG_DURATION } from "../shared/rudolph-song-book.ts";
+import { rudolphSingAlongConfig, RUDOLPH_SONG_BACK_COVER_AT, RUDOLPH_SONG_DURATION } from "../shared/rudolph-song-book.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const chromePath = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -36,6 +36,9 @@ const holdSeconds = Math.max(0, Number(arg("--hold", "3")) || 0);
 const bookUrl = "https://books.spodazo.com/Rudolph";
 const preset = arg("--preset", "medium");
 const outPath = path.resolve(arg("--out", path.join(root, "out/rudolph-the-red-nosed-reindeer-2160p.mp4")));
+/** Keep recording through the sleigh hold and a few seconds of the back cover. */
+const outroPad = Math.max(8, RUDOLPH_SONG_BACK_COVER_AT - RUDOLPH_SONG_DURATION + 4);
+const recordTail = Math.max(20, outroPad + 6);
 
 function embedJson(value) {
   return JSON.stringify(value).replace(/</g, "\\u003c");
@@ -532,7 +535,7 @@ async function main() {
     })()`);
     if (!spot) throw new Error("The Rudolph book disappeared");
     await sleep(400);
-    const recordSeconds = holdSeconds + (secondsLimit || RUDOLPH_SONG_DURATION + 20) + 12;
+    const recordSeconds = holdSeconds + (secondsLimit || RUDOLPH_SONG_DURATION + recordTail) + 12;
     console.log("Recording only the Rudolph window for", Math.round(recordSeconds) + "s");
     capture = startWindowRecording(launched.chrome.pid, recordSeconds, captured);
     const captureStart = Date.now();
@@ -594,7 +597,7 @@ async function main() {
     }
     const lead = (musicAt - captureStart) / 1000;
     console.log("Music started", lead.toFixed(2), "s into the recording");
-    const recordFor = (secondsLimit || RUDOLPH_SONG_DURATION + 20) * 1000;
+    const recordFor = (secondsLimit || RUDOLPH_SONG_DURATION + recordTail) * 1000;
     const remain = Math.max(0, recordFor - (Date.now() - musicAt));
     await sleep(remain);
     await capture.closed;
@@ -604,7 +607,7 @@ async function main() {
       "-i", captured,
       "-itsoffset", lead.toFixed(3),
       "-i", audioPath,
-      "-filter_complex", "[0:v]scale=" + WIDTH + ":" + HEIGHT + ":flags=lanczos,crop=" + WIDTH + ":" + (HEIGHT - 74) + ":0:74,format=yuv420p,fps=60[v];[1:a]apad=pad_dur=8[a]",
+      "-filter_complex", "[0:v]scale=" + WIDTH + ":" + HEIGHT + ":flags=lanczos,crop=" + WIDTH + ":" + (HEIGHT - 74) + ":0:74,format=yuv420p,fps=60[v];[1:a]apad=pad_dur=" + outroPad.toFixed(3) + "[a]",
       "-map", "[v]",
       "-map", "[a]",
       "-c:v", "libx264",
