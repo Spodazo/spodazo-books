@@ -7,7 +7,7 @@ import { applyReplacementPdf, enqueuePdfReplace } from "./replace-book-pdf";
 import type { BookStore } from "./storage";
 
 /** Revised Rudolph PDF, cropped to the 190 × 228 mm page (28 pages). */
-export const RUDOLPH_V4_SHA256 = "5ecacf89c34bf2a3f7085b364b502ba21b30f8de3825d2cf1e1e2630c21b57c9";
+export const RUDOLPH_V4_SHA256 = "c42701b725baf6dc78a6d78fa9754ee4b07b7a45289cfc4a78e11564a07b0d2d";
 /** @deprecated Use RUDOLPH_V4_SHA256 */
 export const RUDOLPH_V3_SHA256 = RUDOLPH_V4_SHA256;
 
