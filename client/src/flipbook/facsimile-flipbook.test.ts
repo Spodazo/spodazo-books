@@ -33,6 +33,8 @@ test("uploaded PDF flipbook engine has the Be Thou My Vision controls", async ()
   assert.match(mount, /pageLinks/);
   assert.match(mount, /\/flipbooks\/mobile-view-zoom\.js/);
   assert.match(engine, /function holdLeaf/);
+  assert.match(engine, /function clearTurnShade/);
+  assert.match(css, /\.leaf\.hold \.face \.sh/);
   assert.match(engine, /followSong/);
   assert.match(engine, /toggleMusicButton/);
   assert.match(engine, /Start Music/);

@@ -1254,6 +1254,14 @@
     return Promise.all(jobs);
   }
 
+  function clearTurnShade() {
+    var shades = [front.querySelector(".sh"), back.querySelector(".sh"), slotL.querySelector(".cast"), slotR.querySelector(".cast")];
+    shades.forEach(function (el) {
+      if (!el) return;
+      el.style.opacity = "0";
+    });
+  }
+
   function hideLeaf() {
     held = false;
     slotL.style.opacity = "";
@@ -1262,6 +1270,7 @@
     leaf.style.display = "none";
     front.style.cssText = "";
     back.style.cssText = "";
+    clearTurnShade();
   }
 
   function shownPair() {
@@ -1278,6 +1287,7 @@
     leaf.classList.add("hold");
     front.style.cssText = "";
     back.style.cssText = "";
+    clearTurnShade();
     if (single) {
       jobs.push(setPage(front, pair[1]));
       front.style.transform = rot(0);
@@ -1499,8 +1509,15 @@
         anims.push(startTurnAnim(front, ff.front, opts));
         if (!single) anims.push(startTurnAnim(back, ff.back, opts));
       }
-      anims.push(startTurnAnim(front.querySelector(".sh"), FRAMES.front, opts));
-      anims.push(startTurnAnim(back.querySelector(".sh"), FRAMES.back, opts));
+      if (heldTurn) {
+        // The resting page stays fully lit. Only the turning leaf takes the turn shade.
+        clearTurnShade();
+        if (dir > 0) anims.push(startTurnAnim(front.querySelector(".sh"), FRAMES.front, opts));
+        else anims.push(startTurnAnim(back.querySelector(".sh"), FRAMES.back, opts));
+      } else {
+        anims.push(startTurnAnim(front.querySelector(".sh"), FRAMES.front, opts));
+        anims.push(startTurnAnim(back.querySelector(".sh"), FRAMES.back, opts));
+      }
       anims.push(startTurnAnim(slotR.querySelector(".cast"), FRAMES.castR, opts));
       if (!single) anims.push(startTurnAnim(slotL.querySelector(".cast"), FRAMES.castL, opts));
       turnAnims = anims;
