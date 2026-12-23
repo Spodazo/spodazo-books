@@ -78,9 +78,17 @@ function catalogPayload(sortOrder: number) {
   };
 }
 
-function catalogEntryReady(book: { pages?: Array<{ kind?: string }>; pdf?: string }): boolean {
+function catalogEntryReady(book: { pages?: Array<{ kind?: string; imageAsset?: string; fullPageAsset?: string }>; pdf?: string }): boolean {
   const pages = book.pages || [];
-  return Boolean(String(book.pdf || "").trim()) && pages.length === DONKEY_PAGE_COUNT && pages.every((page) => page.kind === "facsimile");
+  const inside = pages[1];
+  const blank = pages[21];
+  return (
+    Boolean(String(book.pdf || "").trim()) &&
+    pages.length === DONKEY_PAGE_COUNT &&
+    pages.every((page) => page.kind === "facsimile") &&
+    String(inside?.fullPageAsset || inside?.imageAsset || "").endsWith("donkey-p-02.jpg") &&
+    String(blank?.fullPageAsset || blank?.imageAsset || "").endsWith("donkey-p-22.jpg")
+  );
 }
 
 /** Idempotent: add A Donkey Nobody Wanted to the library after deploy. */
@@ -89,7 +97,6 @@ export async function ensureDonkeyCatalog(store: BookStore): Promise<void> {
   if (existing && catalogEntryReady(existing)) return;
   const payload = catalogPayload(existing?.sortOrder ?? (await store.listBooks()).length + 1);
   if (existing) {
-    if (String(existing.pdf || "").trim() && (existing.pages || []).length === DONKEY_PAGE_COUNT) return;
     await store.updateBook(existing.id, payload);
     console.log("[catalog] A Donkey Nobody Wanted updated to the bundled flip book");
     return;

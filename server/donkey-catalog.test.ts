@@ -23,6 +23,8 @@ test("ensureDonkeyCatalog creates the book once", async () => {
   assert.equal(book.pages.length, 32);
   assert.equal(book.pages[0]?.kind, "facsimile");
   assert.equal(book.pdf, "a-donkey-nobody-wanted.pdf");
+  assert.equal(book.pages[1]?.imageAsset, "donkey-p-02.jpg");
+  assert.equal(book.pages[21]?.imageAsset, "donkey-p-22.jpg");
   assert.equal((await store.listBooks()).filter((item) => item.slug === DONKEY_SLUG).length, 1);
 
   delete process.env.BOOKS_DATA_DIR;

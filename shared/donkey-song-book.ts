@@ -1,21 +1,21 @@
 /** A Donkey Nobody Wanted sing-along (32 leaves). Music starts when the book opens. */
 export const DONKEY_SONG_AUDIO_ASSET = "a-donkey-nobody-wanted.mp3";
-export const DONKEY_SONG_AUDIO_URL = `/media/audio/${DONKEY_SONG_AUDIO_ASSET}?v=20261223`;
+export const DONKEY_SONG_AUDIO_URL = `/media/audio/${DONKEY_SONG_AUDIO_ASSET}?v=20261223b`;
 
 export const DONKEY_PDF_PAGE_COUNT = 32;
-/** Music begins on the first interior leaf (PDF page 2), as the cover turns. */
+/** Music begins on the inside cover (PDF page 2), as the cover turns. */
 export const DONKEY_MUSIC_START_PDF_PAGE = 2;
-/** Preface is PDF page 5. It holds the longest share of the introduction. */
-export const DONKEY_PREFACE_PDF_PAGE = 5;
+/** Preface is PDF page 4. It holds the longest share of the introduction. */
+export const DONKEY_PREFACE_PDF_PAGE = 4;
 /** First story leaf: “So long ago in Nazareth…” */
-export const DONKEY_SONG_FIRST_PDF_PAGE = 7;
+export const DONKEY_SONG_FIRST_PDF_PAGE = 6;
 /** Last chorus is PDF page 28. The song finishes on that page. */
 export const DONKEY_SONG_LAST_PDF_PAGE = 28;
 /** Chorus leaves. Stay until the last line of the chorus begins. */
-export const DONKEY_CHORUS_PDF_PAGES = [12, 20, 26, 28] as const;
+export const DONKEY_CHORUS_PDF_PAGES = [11, 19, 26, 28] as const;
 export const DONKEY_CHORUS_LAST_LINE_BEGINS: Readonly<Record<number, number>> = {
-  12: 123.07,
-  20: 285.29,
+  11: 123.07,
+  19: 285.29,
   26: 390.24,
   28: 427.8,
 };
@@ -30,32 +30,32 @@ export const DONKEY_ABOUT_HOLD = 8;
 export const DONKEY_BLANK_HOLD = 3;
 
 /**
- * Seconds when each PDF page from the first interior leaf (2) through the last chorus leaf (28) should appear.
+ * Seconds when each PDF page from the inside cover (2) through the last chorus leaf (28) should appear.
  * The introduction holds longest on the preface. The first verse arrives with the singing.
  * Chorus pages stay until the last line of the chorus begins.
  */
 export const DONKEY_SONG_PAGE_CUES: readonly number[] = [
-  0, // 2 blank
-  1.6, // 3 title
-  3.6, // 4 sing-along
-  5.4, // 5 preface
-  12.2, // 6 The Donkey’s Cross
-  15.6, // 7 So long ago in Nazareth
-  44.18, // 8 Mary and the donkey
-  49.52, // 9 But then they came
-  55.87, // 10 Sold through the years
-  63.56, // 11 Then on a day
-  89.32, // 12 tied up, then first chorus
-  123.07, // 13 after chorus last line begins
-  148.96, // 14 Then Joseph saw me
-  156.56, // 15 God’s carpenter
-  184.28, // 16 He paid in full
-  212.96, // 17 reunion picture, chorus last line begins
-  216.32, // 18 When Mary saw me
-  236.6, // 19 celebration picture
-  237.44, // 20 They laughed, then chorus
-  285.29, // 21 after chorus last line begins
-  318.52, // 22 Joseph placed Mary
+  0, // 2 sing-along inside cover
+  2.4, // 3 title
+  4.8, // 4 preface
+  12.2, // 5 The Donkey’s Cross
+  15.6, // 6 So long ago in Nazareth
+  44.18, // 7 Mary and the donkey
+  49.52, // 8 But then they came
+  55.87, // 9 Sold through the years
+  63.56, // 10 Then on a day
+  89.32, // 11 tied up, then first chorus
+  123.07, // 12 after chorus last line begins
+  148.96, // 13 Then Joseph saw me
+  156.56, // 14 God’s carpenter
+  184.28, // 15 He paid in full
+  212.96, // 16 reunion picture, chorus last line begins
+  216.32, // 17 When Mary saw me
+  236.6, // 18 celebration picture
+  237.44, // 19 They laughed, then chorus
+  285.29, // 20 With food and rest, after chorus last line begins
+  318.52, // 21 Joseph placed Mary
+  335.4, // 22 blank, after the journey verse
   337.12, // 23 A humble stable
   350.2, // 24 nativity picture
   350.8, // 25 My tears ran down
@@ -82,9 +82,10 @@ export const DONKEY_SONG_OUTRO_CUES: readonly [number, number][] = [
 ];
 
 export const DONKEY_PAGE_HOLDS: readonly { pdfPage: number; until: number }[] = [
-  { pdfPage: 12, until: DONKEY_CHORUS_LAST_LINE_BEGINS[12]! },
-  { pdfPage: 16, until: 212.96 },
-  { pdfPage: 20, until: DONKEY_CHORUS_LAST_LINE_BEGINS[20]! },
+  { pdfPage: 11, until: DONKEY_CHORUS_LAST_LINE_BEGINS[11]! },
+  { pdfPage: 15, until: 212.96 },
+  { pdfPage: 19, until: DONKEY_CHORUS_LAST_LINE_BEGINS[19]! },
+  { pdfPage: 21, until: 335.4 },
   { pdfPage: 26, until: DONKEY_CHORUS_LAST_LINE_BEGINS[26]! },
   { pdfPage: 28, until: DONKEY_SONG_DURATION },
 ];
@@ -149,7 +150,7 @@ export function donkeySingAlongConfig(baseUrl = "/"): DonkeySingAlongConfig {
     outroCues: [...DONKEY_SONG_OUTRO_CUES],
     soundOnUrl: `${root}flipbooks/rudolph-the-red-nosed-reindeer/sound-on.webp`,
     soundOffUrl: `${root}flipbooks/rudolph-the-red-nosed-reindeer/sound-off.webp`,
-    singalongNotePage: 4,
+    singalongNotePage: 2,
     singalongNoteText: "",
     verselessBriefSpreads: [],
     pageHold: { pdfPage: 28, until: DONKEY_SONG_DURATION },
