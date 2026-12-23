@@ -9,22 +9,24 @@ export const DONKEY_MUSIC_START_PDF_PAGE = 2;
 export const DONKEY_PREFACE_PDF_PAGE = 4;
 /** First story leaf: “So long ago in Nazareth…” */
 export const DONKEY_SONG_FIRST_PDF_PAGE = 6;
-/** Last chorus is PDF page 28. The song finishes on that page. */
-export const DONKEY_SONG_LAST_PDF_PAGE = 28;
-/** Chorus leaves. Stay until the last line of the chorus begins. */
-export const DONKEY_CHORUS_PDF_PAGES = [11, 19, 26, 28] as const;
+/** Last chorus is PDF page 27. The song finishes on that page. */
+export const DONKEY_SONG_LAST_PDF_PAGE = 27;
+/** Chorus leaves. */
+export const DONKEY_CHORUS_PDF_PAGES = [11, 19, 25, 27] as const;
 export const DONKEY_CHORUS_LAST_LINE_BEGINS: Readonly<Record<number, number>> = {
   11: 123.07,
   19: 285.29,
-  26: 390.24,
-  28: 427.8,
+  25: 390.24,
+  27: 427.8,
 };
 
-/** “THE END” is the first leaf after the last sung page. */
+/** The blank leaf after the last chorus is the first page after the song. */
 export const DONKEY_SONG_OUTRO_FIRST_PDF_PAGE = DONKEY_SONG_LAST_PDF_PAGE + 1;
+export const DONKEY_THE_END_PDF_PAGE = 29;
 export const DONKEY_ABOUT_PDF_PAGE = 30;
 export const DONKEY_BLANK_OUTRO_PDF_PAGE = 31;
 export const DONKEY_BACK_COVER_PDF_PAGE = 32;
+export const DONKEY_BLANK_AFTER_SONG_HOLD = 3;
 export const DONKEY_THE_END_HOLD = 4;
 export const DONKEY_ABOUT_HOLD = 8;
 export const DONKEY_BLANK_HOLD = 3;
@@ -33,7 +35,7 @@ export const DONKEY_BLANK_HOLD = 3;
 export const DONKEY_TURN_LEAD = 1;
 
 /**
- * Seconds when each PDF page from the inside cover (2) through the last chorus leaf (28) should be fully visible.
+ * Seconds when each PDF page from the inside cover (2) through the last chorus leaf (27) should be fully visible.
  * The turn starts DONKEY_TURN_LEAD seconds earlier. Lyric pages stay until their last line finishes.
  */
 export const DONKEY_SONG_PAGE_CUES: readonly number[] = [
@@ -50,20 +52,19 @@ export const DONKEY_SONG_PAGE_CUES: readonly number[] = [
   128.6, // 12 carpenter, after the first chorus finishes
   148.96, // 13 Then Joseph saw me
   156.56, // 14 God’s carpenter
-  184.28, // 15 He paid in full
+  184.28, // 15 He paid in full, then chorus
   216.32, // 16 reunion picture, as Mary’s verse begins
   217.6, // 17 When Mary saw me
   237.44, // 18 celebration picture, as Mary’s verse ends
   238.7, // 19 They laughed, then chorus
   290.32, // 20 With food and rest, after the chorus finishes
   318.52, // 21 Joseph placed Mary
-  337.12, // 22 blank, after the journey line
-  338.4, // 23 A humble stable
-  350.8, // 24 nativity picture, as the stable verse ends
-  352.0, // 25 My tears ran down
-  372.92, // 26 chorus
-  393.64, // 27 Now I am old, after the chorus finishes
-  408.35, // 28 last chorus
+  337.12, // 22 A humble stable, after the journey line
+  350.8, // 23 nativity picture, as the stable verse ends
+  352.0, // 24 My tears ran down
+  372.92, // 25 chorus
+  393.64, // 26 Now I am old, after the chorus finishes
+  408.35, // 27 last chorus
 ];
 
 /** Seconds when the last sung words of the last chorus finish. */
@@ -71,13 +72,15 @@ export const DONKEY_SONG_LAST_WORD_AT = 433.56;
 /** Recorded length of a-donkey-nobody-wanted.mp3 (seconds). */
 export const DONKEY_SONG_DURATION = 452.42;
 
-export const DONKEY_SONG_THE_END_AT = DONKEY_SONG_DURATION;
+export const DONKEY_SONG_BLANK_AFTER_AT = DONKEY_SONG_DURATION;
+export const DONKEY_SONG_THE_END_AT = DONKEY_SONG_BLANK_AFTER_AT + DONKEY_BLANK_AFTER_SONG_HOLD;
 export const DONKEY_SONG_ABOUT_AT = DONKEY_SONG_THE_END_AT + DONKEY_THE_END_HOLD;
 export const DONKEY_SONG_BLANK_AT = DONKEY_SONG_ABOUT_AT + DONKEY_ABOUT_HOLD;
 export const DONKEY_SONG_BACK_COVER_AT = DONKEY_SONG_BLANK_AT + DONKEY_BLANK_HOLD;
 
 export const DONKEY_SONG_OUTRO_CUES: readonly [number, number][] = [
-  [DONKEY_SONG_THE_END_AT, DONKEY_SONG_OUTRO_FIRST_PDF_PAGE],
+  [DONKEY_SONG_BLANK_AFTER_AT, DONKEY_SONG_OUTRO_FIRST_PDF_PAGE],
+  [DONKEY_SONG_THE_END_AT, DONKEY_THE_END_PDF_PAGE],
   [DONKEY_SONG_ABOUT_AT, DONKEY_ABOUT_PDF_PAGE],
   [DONKEY_SONG_BLANK_AT, DONKEY_BLANK_OUTRO_PDF_PAGE],
   [DONKEY_SONG_BACK_COVER_AT, DONKEY_BACK_COVER_PDF_PAGE],
@@ -88,8 +91,8 @@ export const DONKEY_PAGE_HOLDS: readonly { pdfPage: number; until: number }[] = 
   { pdfPage: 15, until: 216.32 },
   { pdfPage: 19, until: 290.32 },
   { pdfPage: 21, until: 337.12 },
-  { pdfPage: 26, until: 393.64 },
-  { pdfPage: 28, until: DONKEY_SONG_DURATION },
+  { pdfPage: 25, until: 393.64 },
+  { pdfPage: 27, until: DONKEY_SONG_DURATION },
 ];
 
 export function donkeySongCueForPdfPage(pdfPage: number): number | undefined {
@@ -155,7 +158,7 @@ export function donkeySingAlongConfig(baseUrl = "/"): DonkeySingAlongConfig {
     singalongNotePage: 2,
     singalongNoteText: "",
     verselessBriefSpreads: [],
-    pageHold: { pdfPage: 28, until: DONKEY_SONG_DURATION },
+    pageHold: { pdfPage: 27, until: DONKEY_SONG_DURATION },
     pageHolds: [...DONKEY_PAGE_HOLDS],
     turnLead: DONKEY_TURN_LEAD,
   };

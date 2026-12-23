@@ -81,13 +81,13 @@ function catalogPayload(sortOrder: number) {
 function catalogEntryReady(book: { pages?: Array<{ kind?: string; imageAsset?: string; fullPageAsset?: string }>; pdf?: string }): boolean {
   const pages = book.pages || [];
   const inside = pages[1];
-  const blank = pages[21];
+  const blank = pages[27];
   return (
     Boolean(String(book.pdf || "").trim()) &&
     pages.length === DONKEY_PAGE_COUNT &&
     pages.every((page) => page.kind === "facsimile") &&
     String(inside?.fullPageAsset || inside?.imageAsset || "").endsWith("donkey-p-02.jpg") &&
-    String(blank?.fullPageAsset || blank?.imageAsset || "").endsWith("donkey-p-22.jpg")
+    String(blank?.fullPageAsset || blank?.imageAsset || "").endsWith("donkey-p-28.jpg")
   );
 }
 

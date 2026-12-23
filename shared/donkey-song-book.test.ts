@@ -25,8 +25,8 @@ test("Donkey sing-along cues cover the opened book through the last chorus", () 
   assert.equal(donkeySongCueForPdfPage(12), 128.6);
   assert.equal(donkeySongCueForPdfPage(20), 290.32);
   assert.equal(donkeySongCueForPdfPage(22), 337.12);
-  assert.equal(donkeySongCueForPdfPage(27), 393.64);
-  assert.equal(donkeySongCueForPdfPage(28), 408.35);
+  assert.equal(donkeySongCueForPdfPage(26), 393.64);
+  assert.equal(donkeySongCueForPdfPage(27), 408.35);
 });
 
 test("the preface holds the longest part of the introduction", () => {
@@ -56,12 +56,12 @@ test("Donkey sing-along follows the recording through the outro", () => {
   assert.equal(donkeySongPdfPageForTime(289.4), 20);
   assert.equal(donkeySongPdfPageForTime(320), 21);
   assert.equal(donkeySongPdfPageForTime(336.2), 22);
-  assert.equal(donkeySongPdfPageForTime(337.5), 23);
-  assert.equal(donkeySongPdfPageForTime(380), 26);
-  assert.equal(donkeySongPdfPageForTime(392.7), 27);
+  assert.equal(donkeySongPdfPageForTime(351.1), 24);
+  assert.equal(donkeySongPdfPageForTime(380), 25);
+  assert.equal(donkeySongPdfPageForTime(392.7), 26);
   assert.equal(donkeySongPdfPageForTime(410), DONKEY_SONG_LAST_PDF_PAGE);
   assert.equal(donkeySongPdfPageForTime(440), DONKEY_SONG_LAST_PDF_PAGE);
-  assert.equal(donkeySongPdfPageForTime(DONKEY_SONG_DURATION), 29);
+  assert.equal(donkeySongPdfPageForTime(DONKEY_SONG_DURATION), 28);
   assert.equal(donkeySongPdfPageForTime(DONKEY_SONG_BACK_COVER_AT), 32);
   assert.equal(donkeySingAlongConfig("/").firstPage, DONKEY_MUSIC_START_PDF_PAGE);
   assert.equal(donkeySingAlongConfig("/").pageHolds.length, DONKEY_PAGE_HOLDS.length);
