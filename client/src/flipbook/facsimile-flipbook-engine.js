@@ -1387,24 +1387,27 @@
       updateArrows();
       return Promise.all(anims.map(function (x) { return x.finished; })).then(function () {
         if (gen !== turnGen) return;
-        // Write the finished pose first. Cancelling before that snaps the leaf back to the start of the turn.
-        if (single) {
-          front.style.transform = rot(dir > 0 ? -90 : 0);
-          front.style.opacity = dir > 0 ? "0" : "1";
-        } else if (dir > 0) {
-          front.style.transform = rot(-90);
-          front.style.opacity = "0";
-          back.style.transform = rot(0);
-          back.style.opacity = "1";
-        } else {
-          front.style.transform = rot(0);
-          front.style.opacity = "1";
-          back.style.transform = rot(90);
-          back.style.opacity = "0";
-        }
-        anims.forEach(function (x) { try { x.cancel(); } catch (e) {} });
-        turnAnims = [];
+        // Paint the resting pages under the leaf first, then lay the leaf flat so it matches them.
         return applyState().then(raf2).then(function () {
+          if (gen !== turnGen) return;
+          if (single) {
+            front.style.transform = "none";
+            front.style.opacity = dir > 0 ? "0" : "1";
+          } else if (dir > 0) {
+            front.style.transform = rot(-90);
+            front.style.opacity = "0";
+            back.style.transform = "none";
+            back.style.opacity = "1";
+          } else {
+            front.style.transform = "none";
+            front.style.opacity = "1";
+            back.style.transform = rot(90);
+            back.style.opacity = "0";
+          }
+          anims.forEach(function (x) { try { x.cancel(); } catch (e) {} });
+          turnAnims = [];
+          return raf2();
+        }).then(function () {
           if (gen !== turnGen) return;
           hideLeaf();
           stackL.style.transition = stackR.style.transition = "";

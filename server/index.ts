@@ -175,9 +175,11 @@ async function start() {
     void ensureRudolphCurrentPdf(store).catch((err) => {
       console.error("[catalog] Rudolph PDF update failed:", err);
     });
-    void ensureDonkeyCurrentPdf(store).catch((err) => {
-      console.error("[catalog] Donkey PDF update failed:", err);
-    });
+    void ensureDonkeyCurrentPdf(store)
+      .then(() => ensureDonkeyCatalog(store))
+      .catch((err) => {
+        console.error("[catalog] Donkey PDF update failed:", err);
+      });
     void ensureEchoesCurrentPdf(store).catch((err) => {
       console.error("[catalog] Echoes songbook update failed:", err);
     });

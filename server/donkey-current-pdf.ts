@@ -8,7 +8,7 @@ import { applyReplacementPdf } from "./replace-book-pdf";
 import type { BookStore } from "./storage";
 
 /** Bundled Donkey PDF, rebuilt from the Desktop flip book. */
-export const DONKEY_PDF_SHA256 = "f52a050aa2e18e1d57227d25812b02bc57e95806d6ee07323dd2e3cf60730461";
+export const DONKEY_PDF_SHA256 = "338dbef6607d3b40c5160315f259f0f2c4179a88b8902770397b83cb017bb075";
 
 export function bundledDonkeyPdfPath(): string {
   return path.resolve(process.cwd(), "media/pdfs", DONKEY_PDF_ASSET);
