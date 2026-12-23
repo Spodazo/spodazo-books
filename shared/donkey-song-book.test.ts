@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  DONKEY_CHORUS_LAST_LINE_BEGINS,
   DONKEY_MUSIC_START_PDF_PAGE,
   DONKEY_PAGE_HOLDS,
   DONKEY_PREFACE_PDF_PAGE,
@@ -21,12 +20,12 @@ test("Donkey sing-along cues cover the opened book through the last chorus", () 
     assert.ok(DONKEY_SONG_PAGE_CUES[i]! > DONKEY_SONG_PAGE_CUES[i - 1]!);
   }
   assert.equal(donkeySongCueForPdfPage(DONKEY_MUSIC_START_PDF_PAGE), 0);
-  assert.equal(donkeySongCueForPdfPage(DONKEY_SONG_FIRST_PDF_PAGE), 15.6);
+  assert.equal(donkeySongCueForPdfPage(DONKEY_SONG_FIRST_PDF_PAGE), 15.76);
   assert.equal(donkeySongCueForPdfPage(11), 89.32);
-  assert.equal(donkeySongCueForPdfPage(12), DONKEY_CHORUS_LAST_LINE_BEGINS[11]);
-  assert.equal(donkeySongCueForPdfPage(20), DONKEY_CHORUS_LAST_LINE_BEGINS[19]);
-  assert.equal(donkeySongCueForPdfPage(22), 335.4);
-  assert.equal(donkeySongCueForPdfPage(27), DONKEY_CHORUS_LAST_LINE_BEGINS[26]);
+  assert.equal(donkeySongCueForPdfPage(12), 128.6);
+  assert.equal(donkeySongCueForPdfPage(20), 290.32);
+  assert.equal(donkeySongCueForPdfPage(22), 337.12);
+  assert.equal(donkeySongCueForPdfPage(27), 393.64);
   assert.equal(donkeySongCueForPdfPage(28), 408.35);
 });
 
@@ -50,16 +49,16 @@ test("Donkey sing-along follows the recording through the outro", () => {
   assert.equal(donkeySongPdfPageForTime(15.8), DONKEY_SONG_FIRST_PDF_PAGE);
   assert.equal(donkeySongPdfPageForTime(90), 11);
   assert.equal(donkeySongPdfPageForTime(122.5), 11);
-  assert.equal(donkeySongPdfPageForTime(123.2), 12);
+  assert.equal(donkeySongPdfPageForTime(127.7), 12);
   assert.equal(donkeySongPdfPageForTime(200), 15);
-  assert.equal(donkeySongPdfPageForTime(213.1), 16);
+  assert.equal(donkeySongPdfPageForTime(215.4), 16);
   assert.equal(donkeySongPdfPageForTime(270), 19);
-  assert.equal(donkeySongPdfPageForTime(285.4), 20);
+  assert.equal(donkeySongPdfPageForTime(289.4), 20);
   assert.equal(donkeySongPdfPageForTime(320), 21);
-  assert.equal(donkeySongPdfPageForTime(335.6), 22);
-  assert.equal(donkeySongPdfPageForTime(337.3), 23);
+  assert.equal(donkeySongPdfPageForTime(336.2), 22);
+  assert.equal(donkeySongPdfPageForTime(337.5), 23);
   assert.equal(donkeySongPdfPageForTime(380), 26);
-  assert.equal(donkeySongPdfPageForTime(390.4), 27);
+  assert.equal(donkeySongPdfPageForTime(392.7), 27);
   assert.equal(donkeySongPdfPageForTime(410), DONKEY_SONG_LAST_PDF_PAGE);
   assert.equal(donkeySongPdfPageForTime(440), DONKEY_SONG_LAST_PDF_PAGE);
   assert.equal(donkeySongPdfPageForTime(DONKEY_SONG_DURATION), 29);

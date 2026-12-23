@@ -29,38 +29,40 @@ export const DONKEY_THE_END_HOLD = 4;
 export const DONKEY_ABOUT_HOLD = 8;
 export const DONKEY_BLANK_HOLD = 3;
 
+/** Seconds before a cue when the turn starts, so the page is settled as the line begins. */
+export const DONKEY_TURN_LEAD = 1;
+
 /**
- * Seconds when each PDF page from the inside cover (2) through the last chorus leaf (28) should appear.
- * The introduction holds longest on the preface. The first verse arrives with the singing.
- * Chorus pages stay until the last line of the chorus begins.
+ * Seconds when each PDF page from the inside cover (2) through the last chorus leaf (28) should be fully visible.
+ * The turn starts DONKEY_TURN_LEAD seconds earlier. Lyric pages stay until their last line finishes.
  */
 export const DONKEY_SONG_PAGE_CUES: readonly number[] = [
   0, // 2 sing-along inside cover
-  2.4, // 3 title
-  4.8, // 4 preface
-  12.2, // 5 The Donkey’s Cross
-  15.6, // 6 So long ago in Nazareth
-  44.18, // 7 Mary and the donkey
+  2.6, // 3 title
+  5.4, // 4 preface
+  12.0, // 5 The Donkey’s Cross
+  15.76, // 6 So long ago in Nazareth
+  44.3, // 7 Mary and the donkey, after the first verse
   49.52, // 8 But then they came
   55.87, // 9 Sold through the years
   63.56, // 10 Then on a day
   89.32, // 11 tied up, then first chorus
-  123.07, // 12 after chorus last line begins
+  128.6, // 12 carpenter, after the first chorus finishes
   148.96, // 13 Then Joseph saw me
   156.56, // 14 God’s carpenter
   184.28, // 15 He paid in full
-  212.96, // 16 reunion picture, chorus last line begins
-  216.32, // 17 When Mary saw me
-  236.6, // 18 celebration picture
-  237.44, // 19 They laughed, then chorus
-  285.29, // 20 With food and rest, after chorus last line begins
+  216.32, // 16 reunion picture, as Mary’s verse begins
+  217.6, // 17 When Mary saw me
+  237.44, // 18 celebration picture, as Mary’s verse ends
+  238.7, // 19 They laughed, then chorus
+  290.32, // 20 With food and rest, after the chorus finishes
   318.52, // 21 Joseph placed Mary
-  335.4, // 22 blank, after the journey verse
-  337.12, // 23 A humble stable
-  350.2, // 24 nativity picture
-  350.8, // 25 My tears ran down
+  337.12, // 22 blank, after the journey line
+  338.4, // 23 A humble stable
+  350.8, // 24 nativity picture, as the stable verse ends
+  352.0, // 25 My tears ran down
   372.92, // 26 chorus
-  390.24, // 27 Now I am old, chorus last line begins
+  393.64, // 27 Now I am old, after the chorus finishes
   408.35, // 28 last chorus
 ];
 
@@ -82,11 +84,11 @@ export const DONKEY_SONG_OUTRO_CUES: readonly [number, number][] = [
 ];
 
 export const DONKEY_PAGE_HOLDS: readonly { pdfPage: number; until: number }[] = [
-  { pdfPage: 11, until: DONKEY_CHORUS_LAST_LINE_BEGINS[11]! },
-  { pdfPage: 15, until: 212.96 },
-  { pdfPage: 19, until: DONKEY_CHORUS_LAST_LINE_BEGINS[19]! },
-  { pdfPage: 21, until: 335.4 },
-  { pdfPage: 26, until: DONKEY_CHORUS_LAST_LINE_BEGINS[26]! },
+  { pdfPage: 11, until: 128.6 },
+  { pdfPage: 15, until: 216.32 },
+  { pdfPage: 19, until: 290.32 },
+  { pdfPage: 21, until: 337.12 },
+  { pdfPage: 26, until: 393.64 },
   { pdfPage: 28, until: DONKEY_SONG_DURATION },
 ];
 
@@ -100,11 +102,10 @@ export function donkeySongPdfPageForTime(seconds: number): number {
   for (let page = DONKEY_MUSIC_START_PDF_PAGE; page <= DONKEY_SONG_LAST_PDF_PAGE; page += 1) {
     const cue = donkeySongCueForPdfPage(page);
     if (cue == null) continue;
-    const lead = page === DONKEY_SONG_LAST_PDF_PAGE ? 0 : 0.35;
-    if (seconds + lead >= cue) best = page;
+    if (seconds + DONKEY_TURN_LEAD >= cue) best = page;
   }
   for (const hold of DONKEY_PAGE_HOLDS) {
-    if (best > hold.pdfPage && seconds < hold.until) best = hold.pdfPage;
+    if (best > hold.pdfPage && seconds + DONKEY_TURN_LEAD < hold.until) best = hold.pdfPage;
   }
   for (const [at, page] of DONKEY_SONG_OUTRO_CUES) {
     if (seconds >= at) best = Math.max(best, page);
@@ -135,6 +136,7 @@ export type DonkeySingAlongConfig = {
   verselessBriefSpreads: DonkeyVerselessBriefSpread[];
   pageHold: { pdfPage: number; until: number };
   pageHolds: { pdfPage: number; until: number }[];
+  turnLead: number;
 };
 
 export function donkeySingAlongConfig(baseUrl = "/"): DonkeySingAlongConfig {
@@ -155,5 +157,6 @@ export function donkeySingAlongConfig(baseUrl = "/"): DonkeySingAlongConfig {
     verselessBriefSpreads: [],
     pageHold: { pdfPage: 28, until: DONKEY_SONG_DURATION },
     pageHolds: [...DONKEY_PAGE_HOLDS],
+    turnLead: DONKEY_TURN_LEAD,
   };
 }

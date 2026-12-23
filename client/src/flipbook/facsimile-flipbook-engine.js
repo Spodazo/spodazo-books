@@ -402,7 +402,7 @@
     var lead;
     for (page = SING.firstPage; page <= SING.endPage; page++) {
       c = cueForPdfPage(page);
-      lead = page === SING.endPage ? 0 : 0.35;
+      lead = Number(SING.turnLead) > 0 ? Number(SING.turnLead) : (page === SING.endPage ? 0 : 0.35);
       if (t + lead >= c) best = page;
     }
     var outro = SING.outroCues || [];
@@ -736,7 +736,8 @@
     pages = visiblePdfPages();
     for (i = 0; i < pages.length; i++) {
       for (h = 0; h < holds.length; h++) {
-        if (pages[i] === holds[h].pdfPage && audio.currentTime < holds[h].until) return true;
+        var lead = Number(SING.turnLead) > 0 ? Number(SING.turnLead) : 0;
+        if (pages[i] === holds[h].pdfPage && audio.currentTime + lead < holds[h].until) return true;
       }
     }
     return false;
@@ -1342,7 +1343,7 @@
       var a = SP[from];
       var b = SP[to];
       if (dir > 0) {
-        jobs.push(setPage(front, a[1]), setPage(back, b[0], true), warm(b[1]));
+        jobs.push(setPage(front, a[1]), setPage(back, b[0], true), warm(b[0]), warm(b[1]));
         slotPlan.push([slotR, b[1]]);
       } else {
         jobs.push(setPage(front, b[1]), setPage(back, a[0], true), warm(b[0]));
@@ -1386,17 +1387,23 @@
       updateArrows();
       return Promise.all(anims.map(function (x) { return x.finished; })).then(function () {
         if (gen !== turnGen) return;
+        anims.forEach(function (x) { try { x.cancel(); } catch (e) {} });
+        turnAnims = [];
+        // Flatten the turned leaf so it matches the resting page before it is lifted.
+        if (!single) {
+          if (dir > 0) {
+            back.style.transform = "none";
+            back.style.opacity = "1";
+            front.style.opacity = "0";
+          } else {
+            front.style.transform = "none";
+            front.style.opacity = "1";
+            back.style.opacity = "0";
+          }
+        }
         return applyState().then(raf2).then(function () {
           if (gen !== turnGen) return;
-          if (single) return;
-          var out = startTurnAnim(leaf, [{ opacity: 1, offset: 0 }, { opacity: 0, offset: 1 }], { duration: 160, easing: "linear", fill: "both" });
-          anims.push(out);
-          return out.finished;
-        }).then(function () {
-          if (gen !== turnGen) return;
           hideLeaf();
-          anims.forEach(function (x) { try { x.cancel(); } catch (e) {} });
-          turnAnims = [];
           stackL.style.transition = stackR.style.transition = "";
           busy = false;
           afterTurnSongSync();
