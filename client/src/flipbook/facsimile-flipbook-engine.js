@@ -46,6 +46,8 @@
   var leaf = document.getElementById("leaf");
   var front = leaf.querySelector(".face.front");
   var back = leaf.querySelector(".face.back");
+  var restL = leaf.querySelector(".face.restL");
+  var restR = leaf.querySelector(".face.restR");
   var stackL = document.getElementById("stackL");
   var stackR = document.getElementById("stackR");
   var arrL = document.getElementById("arrL");
@@ -77,7 +79,6 @@
   }
   var turnGen = 0;
   var turnAnims = [];
-  var turnHalfTimer = 0;
   var held = false;
 
   var song = null;
@@ -823,7 +824,6 @@
 
   function abortTurn() {
     turnGen++;
-    if (turnHalfTimer) { clearTimeout(turnHalfTimer); turnHalfTimer = 0; }
     turnAnims.forEach(function (x) { try { x.cancel(); } catch (e) {} });
     turnAnims = [];
     hideLeaf();
@@ -1262,14 +1262,27 @@
     });
   }
 
+  function hideRestFaces() {
+    if (restL) {
+      restL.style.cssText = "";
+      restL.style.display = "none";
+    }
+    if (restR) {
+      restR.style.cssText = "";
+      restR.style.display = "none";
+    }
+  }
+
   function hideLeaf() {
     held = false;
     slotL.style.opacity = "";
     slotR.style.opacity = "";
     leaf.classList.remove("hold");
+    leaf.classList.remove("turning");
     leaf.style.display = "none";
     front.style.cssText = "";
     back.style.cssText = "";
+    hideRestFaces();
     clearTurnShade();
   }
 
@@ -1279,16 +1292,25 @@
     return SP[idx] || [0, 0];
   }
 
+  function restFace(face, show) {
+    var pose = face.style.transform || "";
+    if (!pose || pose.indexOf("90deg") !== -1) face.style.transform = rot(0);
+    face.style.opacity = show ? "1" : "0";
+  }
+
   function holdLeaf() {
     var pair = shownPair();
     var jobs = [];
+    var turning = leaf.classList.contains("turning");
     held = true;
     leaf.style.display = "block";
     leaf.classList.add("hold");
-    front.style.cssText = "";
-    back.style.cssText = "";
+    slotL.style.transform = rot(0);
+    slotR.style.transform = rot(0);
     clearTurnShade();
     if (single) {
+      leaf.classList.remove("turning");
+      hideRestFaces();
       jobs.push(setPage(front, pair[1]));
       front.style.transform = rot(0);
       front.style.opacity = "1";
@@ -1296,14 +1318,23 @@
     } else {
       jobs.push(setPage(back, pair[0], !pair[0]));
       jobs.push(setPage(front, pair[1], !pair[1]));
-      back.style.transform = rot(0);
-      back.style.opacity = pair[0] ? "1" : "0";
-      front.style.transform = rot(0);
-      front.style.opacity = pair[1] ? "1" : "0";
       slotL.style.opacity = pair[0] ? "0" : "";
       slotR.style.opacity = pair[1] ? "0" : "";
+      if (!turning) {
+        hideRestFaces();
+        leaf.classList.remove("turning");
+        restFace(back, pair[0]);
+        restFace(front, pair[1]);
+      }
     }
-    return Promise.all(jobs);
+    return Promise.all(jobs).then(function () {
+      if (!single && turning) {
+        restFace(back, pair[0]);
+        restFace(front, pair[1]);
+        hideRestFaces();
+        leaf.classList.remove("turning");
+      }
+    });
   }
 
   function settleView() {
@@ -1376,13 +1407,6 @@
     };
   }
 
-  var FRAMES = {
-    front: [{ opacity: 0 }, { opacity: 0.55, offset: 0.5 }, { opacity: 0.55 }],
-    back: [{ opacity: 0.55 }, { opacity: 0.55, offset: 0.5 }, { opacity: 0 }],
-    castR: [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }],
-    castL: [{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }],
-  };
-
   function run(dir, from, to) {
     if (busy) return;
     busy = true;
@@ -1399,14 +1423,12 @@
       var a = SP[from];
       var b = SP[to];
       if (!VIDEO && held) {
-        // Keep the resting pages on the leaf. Safari paints that leaf a few pixels
-        // away from the flat slot, so swapping them is what makes the page jump.
+        // Resting pages stay on leaf faces. The turning leaf uses the same continuous
+        // swing as the other browsers, while rest faces hold the page that stays put.
         if (dir > 0) {
-          jobs.push(setPage(front, a[1]), setPage(back, a[0], !a[0]), setPage(slotL, a[0], !a[0]), setPage(slotR, b[1], !b[1]), warm(b[0]), warm(b[1]));
-          slotPlan.push([slotR, b[1]]);
+          jobs.push(setPage(front, a[1]), setPage(back, a[0], !a[0]), setPage(restL, a[0], !a[0]), setPage(restR, b[1], !b[1]), warm(b[0]), warm(b[1]));
         } else {
-          jobs.push(setPage(back, a[0], !a[0]), setPage(front, a[1], !a[1]), setPage(slotL, b[0], !b[0]), setPage(slotR, a[1], !a[1]), warm(b[0]), warm(b[1]));
-          slotPlan.push([slotL, b[0]]);
+          jobs.push(setPage(back, a[0], !a[0]), setPage(front, a[1], !a[1]), setPage(restR, a[1], !a[1]), setPage(restL, b[0], !b[0]), warm(b[0]), warm(b[1]));
         }
       } else if (dir > 0) {
         jobs.push(setPage(front, a[1]), setPage(back, b[0], true), warm(b[0]), warm(b[1]));
@@ -1420,106 +1442,60 @@
       if (gen !== turnGen) return;
       leaf.style.display = "block";
       leaf.classList.remove("hold");
+      slotL.style.transform = rot(0);
+      slotR.style.transform = rot(0);
       if (!VIDEO && held && !single) {
+        leaf.classList.add("turning");
+        slotL.style.opacity = "0";
+        slotR.style.opacity = "0";
+        restL.style.display = "block";
+        restR.style.display = "block";
+        restL.style.transform = rot(0);
+        restR.style.transform = rot(0);
         if (dir > 0) {
-          front.style.transform = rot(0); front.style.opacity = "1";
-          back.style.transform = rot(0); back.style.opacity = a[0] ? "1" : "0";
-          slotL.style.opacity = "";
-          slotR.style.opacity = "";
+          if (!front.style.transform) front.style.transform = rot(0);
+          front.style.opacity = "1";
+          if (!back.style.transform) back.style.transform = rot(0);
+          back.style.opacity = a[0] ? "1" : "0";
+          restL.style.opacity = a[0] ? "1" : "0";
+          restR.style.opacity = b[1] ? "1" : "0";
         } else {
-          back.style.transform = rot(0); back.style.opacity = a[0] ? "1" : "0";
-          front.style.transform = rot(0); front.style.opacity = a[1] ? "1" : "0";
-          slotR.style.opacity = "";
-          slotL.style.opacity = "";
+          if (!back.style.transform) back.style.transform = rot(0);
+          back.style.opacity = a[0] ? "1" : "0";
+          if (!front.style.transform) front.style.transform = rot(0);
+          front.style.opacity = a[1] ? "1" : "0";
+          restR.style.opacity = a[1] ? "1" : "0";
+          restL.style.opacity = b[0] ? "1" : "0";
         }
       } else if (dir > 0) {
         front.style.transform = rot(0); front.style.opacity = "1"; back.style.opacity = "0"; back.style.transform = rot(90);
+        slotL.style.opacity = "";
         slotR.style.opacity = "";
       } else {
         front.style.opacity = "0"; front.style.transform = rot(-90); back.style.opacity = "1"; back.style.transform = rot(0);
         slotL.style.opacity = "";
+        slotR.style.opacity = "";
       }
       return raf2();
     }).then(function () {
       if (gen !== turnGen) return;
+      if (!VIDEO && held && !single) {
+        if (dir > 0) {
+          back.style.transform = rot(90);
+          back.style.opacity = "0";
+          return setPage(back, b[0], !b[0]).then(raf2);
+        }
+        front.style.transform = rot(-90);
+        front.style.opacity = "0";
+        return setPage(front, b[1], !b[1]).then(raf2);
+      }
+    }).then(function () {
+      if (gen !== turnGen) return;
       var opts = { duration: dur, easing: "cubic-bezier(.62,.04,.3,1)", fill: "both", direction: dir > 0 ? "normal" : "reverse" };
       var anims = [];
-      var heldTurn = !VIDEO && held && !single;
-      var incomingDone = Promise.resolve();
-      if (heldTurn) {
-        if (dir > 0) {
-          anims.push(startTurnAnim(front, [
-            { transform: rot(0), opacity: 1, offset: 0 },
-            { transform: rot(-90), opacity: 1, offset: 0.5 },
-            { transform: rot(-90), opacity: 0, offset: 0.5001 },
-            { transform: rot(-90), opacity: 0, offset: 1 },
-          ], { duration: dur, easing: "cubic-bezier(.62,.04,.3,1)", fill: "both" }));
-          incomingDone = new Promise(function (resolve) {
-            turnHalfTimer = setTimeout(function () {
-              turnHalfTimer = 0;
-              if (gen !== turnGen) { resolve(); return; }
-              slotL.style.opacity = "";
-              Promise.all([setPage(back, b[0], !b[0]), setPage(front, b[1], !b[1])]).then(function () {
-                if (gen !== turnGen) { resolve(); return; }
-                try { anims[0].cancel(); } catch (e) {}
-                front.style.transform = rot(0);
-                front.style.opacity = b[1] ? "1" : "0";
-                back.style.opacity = b[0] ? "1" : "0";
-                back.style.transform = rot(90);
-                var incoming = startTurnAnim(back, [
-                  { transform: rot(90), opacity: 1 },
-                  { transform: rot(0), opacity: 1 },
-                ], { duration: dur / 2, easing: "cubic-bezier(.62,.04,.3,1)", fill: "both" });
-                turnAnims.push(incoming);
-                return incoming.finished;
-              }).then(resolve, resolve);
-            }, dur / 2);
-          });
-        } else {
-          anims.push(startTurnAnim(back, [
-            { transform: rot(0), opacity: 1, offset: 0 },
-            { transform: rot(90), opacity: 1, offset: 0.5 },
-            { transform: rot(90), opacity: 0, offset: 0.5001 },
-            { transform: rot(90), opacity: 0, offset: 1 },
-          ], { duration: dur, easing: "cubic-bezier(.62,.04,.3,1)", fill: "both" }));
-          incomingDone = new Promise(function (resolve) {
-            turnHalfTimer = setTimeout(function () {
-              turnHalfTimer = 0;
-              if (gen !== turnGen) { resolve(); return; }
-              slotR.style.opacity = "";
-              Promise.all([setPage(front, b[1], !b[1]), setPage(back, b[0], !b[0])]).then(function () {
-                if (gen !== turnGen) { resolve(); return; }
-                try { anims[0].cancel(); } catch (e) {}
-                back.style.transform = rot(0);
-                back.style.opacity = b[0] ? "1" : "0";
-                front.style.opacity = b[1] ? "1" : "0";
-                front.style.transform = rot(-90);
-                var incoming = startTurnAnim(front, [
-                  { transform: rot(-90), opacity: 1 },
-                  { transform: rot(0), opacity: 1 },
-                ], { duration: dur / 2, easing: "cubic-bezier(.62,.04,.3,1)", fill: "both" });
-                turnAnims.push(incoming);
-                return incoming.finished;
-              }).then(resolve, resolve);
-            }, dur / 2);
-          });
-        }
-      } else {
-        var ff = faceFrames(single);
-        anims.push(startTurnAnim(front, ff.front, opts));
-        if (!single) anims.push(startTurnAnim(back, ff.back, opts));
-      }
-      if (heldTurn) {
-        // The resting page stays fully lit. Only the turning leaf takes the turn shade.
-        clearTurnShade();
-        if (dir > 0) anims.push(startTurnAnim(front.querySelector(".sh"), FRAMES.front, opts));
-        else anims.push(startTurnAnim(back.querySelector(".sh"), FRAMES.back, opts));
-      } else {
-        anims.push(startTurnAnim(front.querySelector(".sh"), FRAMES.front, opts));
-        anims.push(startTurnAnim(back.querySelector(".sh"), FRAMES.back, opts));
-      }
-      anims.push(startTurnAnim(slotR.querySelector(".cast"), FRAMES.castR, opts));
-      if (!single) anims.push(startTurnAnim(slotL.querySelector(".cast"), FRAMES.castL, opts));
+      var ff = faceFrames(single);
+      anims.push(startTurnAnim(front, ff.front, opts));
+      if (!single) anims.push(startTurnAnim(back, ff.back, opts));
       turnAnims = anims;
       if (!single) {
         var w = stackWidths(to);
@@ -1535,13 +1511,14 @@
       slotPlan.forEach(function (s) { setPage(s[0], s[1]); });
       if (single) pg = to; else idx = to;
       updateArrows();
-      return Promise.all(anims.map(function (x) { return x.finished.catch(function () {}); }).concat([incomingDone])).then(function () {
+      return Promise.all(anims.map(function (x) { return x.finished.catch(function () {}); })).then(function () {
         if (gen !== turnGen) return;
-        if (turnHalfTimer) { clearTimeout(turnHalfTimer); turnHalfTimer = 0; }
         turnAnims.forEach(function (x) { try { if (x.commitStyles) x.commitStyles(); } catch (e) {} });
         turnAnims.forEach(function (x) { try { x.cancel(); } catch (e) {} });
         turnAnims = [];
-        return applyState().then(settleView).then(function () {
+        slotL.style.opacity = "0";
+        slotR.style.opacity = "0";
+        return settleView().then(applyState).then(function () {
           if (gen !== turnGen) return;
           stackL.style.transition = stackR.style.transition = "";
           busy = false;
