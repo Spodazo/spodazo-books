@@ -723,13 +723,21 @@
   }
 
   function pageHoldBlocksTurn(audio) {
-    var hold = SING && SING.pageHold;
+    var holds = [];
     var pages;
     var i;
-    if (!hold || !audio) return false;
+    var h;
+    if (!SING || !audio) return false;
+    if (SING.pageHold) holds.push(SING.pageHold);
+    if (Array.isArray(SING.pageHolds)) {
+      for (h = 0; h < SING.pageHolds.length; h++) holds.push(SING.pageHolds[h]);
+    }
+    if (!holds.length) return false;
     pages = visiblePdfPages();
     for (i = 0; i < pages.length; i++) {
-      if (pages[i] === hold.pdfPage && audio.currentTime < hold.until) return true;
+      for (h = 0; h < holds.length; h++) {
+        if (pages[i] === holds[h].pdfPage && audio.currentTime < holds[h].until) return true;
+      }
     }
     return false;
   }

@@ -9,6 +9,8 @@ import { prepareFaviconSet, warmHomeCardImages } from "./media";
 import { ensureDataDirs, syncBundledMedia } from "./paths";
 import { ensureSessionTable, sessionMiddleware } from "./session";
 import { ensureBeThouMyVisionCatalog } from "./be-thou-my-vision-catalog";
+import { ensureDonkeyCatalog } from "./donkey-catalog";
+import { ensureDonkeyCurrentPdf } from "./donkey-current-pdf";
 import { ensureEchoesCurrentPdf } from "./echoes-current-pdf";
 import { ensureRestoredCurrentPdf } from "./restored-current-pdf";
 import { refreshImportedPdfIndexLinks } from "./pdf-index-links-refresh";
@@ -49,6 +51,11 @@ async function start() {
     await ensureBeThouMyVisionCatalog(store);
   } catch (err) {
     console.error("[catalog] Be Thou My Vision catalog bootstrap failed:", err);
+  }
+  try {
+    await ensureDonkeyCatalog(store);
+  } catch (err) {
+    console.error("[catalog] Donkey catalog bootstrap failed:", err);
   }
   try {
     await ensureWillowSongBook(store);
@@ -167,6 +174,9 @@ async function start() {
     console.log(`[spodazo-books] listening on ${port}`);
     void ensureRudolphCurrentPdf(store).catch((err) => {
       console.error("[catalog] Rudolph PDF update failed:", err);
+    });
+    void ensureDonkeyCurrentPdf(store).catch((err) => {
+      console.error("[catalog] Donkey PDF update failed:", err);
     });
     void ensureEchoesCurrentPdf(store).catch((err) => {
       console.error("[catalog] Echoes songbook update failed:", err);

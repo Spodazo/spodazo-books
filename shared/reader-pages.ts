@@ -9,6 +9,10 @@ export function isRudolphBook(book: { slug?: string | null; title?: string | nul
   return /rudolph/i.test(String(book.slug || "")) || /rudolph/i.test(String(book.title || ""));
 }
 
+export function isDonkeyBook(book: { slug?: string | null; title?: string | null }): boolean {
+  return /^donkey$/i.test(String(book.slug || "")) || /donkey nobody wanted/i.test(String(book.title || ""));
+}
+
 function pageStoryText(page: BookPage): string {
   return [page.title, ...(page.paragraphs || []), ...bodyParagraphs(page.elements || [])]
     .join(" ")

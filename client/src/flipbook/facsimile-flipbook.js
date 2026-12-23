@@ -10,7 +10,8 @@ import {
   facsimilePageUrls,
   facsimileSpreads,
 } from "@shared/facsimile-flipbook";
-import { isRudolphBook } from "@shared/reader-pages";
+import { isDonkeyBook, isRudolphBook } from "@shared/reader-pages";
+import { donkeySingAlongConfig } from "@shared/donkey-song-book";
 import { rudolphSingAlongConfig } from "@shared/rudolph-song-book";
 
 function embedJson(value) {
@@ -38,7 +39,11 @@ export function createFacsimileFlipbookDocument(book, { libraryUrl = "/", baseUr
   } catch {
     siteRoot = "/";
   }
-  const singAlong = isRudolphBook(book) ? rudolphSingAlongConfig(siteRoot) : null;
+  const singAlong = isRudolphBook(book)
+    ? rudolphSingAlongConfig(siteRoot)
+    : isDonkeyBook(book)
+      ? donkeySingAlongConfig(siteRoot)
+      : null;
   const mobilePages = facsimilePageUrls(book.mobilePages || []).map((url) => pageHref(url, baseUrl)).filter(Boolean);
   const config = {
     title,

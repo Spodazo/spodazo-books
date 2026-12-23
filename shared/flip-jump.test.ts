@@ -102,6 +102,7 @@ test("Rudolph sing-along cues match shared/rudolph-song-book.ts", async () => {
   );
   assert.match(engine, /cfg\.singAlong/);
   assert.match(mount, /rudolphSingAlongConfig/);
+  assert.match(mount, /donkeySingAlongConfig/);
   assert.equal(RUDOLPH_SONG_PAGE_CUES.length, RUDOLPH_SONG_LAST_PDF_PAGE - RUDOLPH_MUSIC_START_PDF_PAGE + 1);
 });
 
