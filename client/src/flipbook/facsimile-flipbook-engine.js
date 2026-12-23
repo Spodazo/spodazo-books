@@ -77,6 +77,8 @@
   }
   var turnGen = 0;
   var turnAnims = [];
+  var turnHalfTimer = 0;
+  var held = false;
 
   var song = null;
   var songMuted = true;
@@ -821,6 +823,7 @@
 
   function abortTurn() {
     turnGen++;
+    if (turnHalfTimer) { clearTimeout(turnHalfTimer); turnHalfTimer = 0; }
     turnAnims.forEach(function (x) { try { x.cancel(); } catch (e) {} });
     turnAnims = [];
     hideLeaf();
@@ -866,7 +869,7 @@
     idx = spreadIndexForPage(n);
     suppressTurns = true;
     suppressTurnsUntil = Date.now() + 900;
-    applyState().then(afterTurnSongSync);
+    applyState().then(settleView).then(afterTurnSongSync);
   }
 
   function clearIndexHots(page) {
@@ -1252,10 +1255,53 @@
   }
 
   function hideLeaf() {
+    held = false;
     slotL.style.opacity = "";
+    slotR.style.opacity = "";
+    leaf.classList.remove("hold");
     leaf.style.display = "none";
     front.style.cssText = "";
     back.style.cssText = "";
+  }
+
+  function shownPair() {
+    if (single) return [0, jumpPage || landPage || (pg + 1)];
+    if (jumpPage) return sectionPagePair(jumpPage);
+    return SP[idx] || [0, 0];
+  }
+
+  function holdLeaf() {
+    var pair = shownPair();
+    var jobs = [];
+    held = true;
+    leaf.style.display = "block";
+    leaf.classList.add("hold");
+    front.style.cssText = "";
+    back.style.cssText = "";
+    if (single) {
+      jobs.push(setPage(front, pair[1]));
+      front.style.transform = rot(0);
+      front.style.opacity = "1";
+      slotR.style.opacity = "0";
+    } else {
+      jobs.push(setPage(back, pair[0], !pair[0]));
+      jobs.push(setPage(front, pair[1], !pair[1]));
+      back.style.transform = rot(0);
+      back.style.opacity = pair[0] ? "1" : "0";
+      front.style.transform = rot(0);
+      front.style.opacity = pair[1] ? "1" : "0";
+      slotL.style.opacity = pair[0] ? "0" : "";
+      slotR.style.opacity = pair[1] ? "0" : "";
+    }
+    return Promise.all(jobs);
+  }
+
+  function settleView() {
+    if (VIDEO) {
+      hideLeaf();
+      return Promise.resolve();
+    }
+    return holdLeaf();
   }
 
   function raf2() {
@@ -1268,7 +1314,7 @@
     });
   }
 
-  function render() { return applyState().then(hideLeaf); }
+  function render() { return applyState().then(settleView); }
 
   function rot(a) { return "perspective(" + Math.round(pw * 3.4) + "px) rotateY(" + a + "deg)"; }
 
@@ -1342,7 +1388,17 @@
     } else {
       var a = SP[from];
       var b = SP[to];
-      if (dir > 0) {
+      if (!VIDEO && held) {
+        // Keep the resting pages on the leaf. Safari paints that leaf a few pixels
+        // away from the flat slot, so swapping them is what makes the page jump.
+        if (dir > 0) {
+          jobs.push(setPage(front, a[1]), setPage(back, a[0], !a[0]), setPage(slotL, a[0], !a[0]), setPage(slotR, b[1], !b[1]), warm(b[0]), warm(b[1]));
+          slotPlan.push([slotR, b[1]]);
+        } else {
+          jobs.push(setPage(back, a[0], !a[0]), setPage(front, a[1], !a[1]), setPage(slotL, b[0], !b[0]), setPage(slotR, a[1], !a[1]), warm(b[0]), warm(b[1]));
+          slotPlan.push([slotL, b[0]]);
+        }
+      } else if (dir > 0) {
         jobs.push(setPage(front, a[1]), setPage(back, b[0], true), warm(b[0]), warm(b[1]));
         slotPlan.push([slotR, b[1]]);
       } else {
@@ -1353,19 +1409,96 @@
     Promise.all(jobs).then(function () {
       if (gen !== turnGen) return;
       leaf.style.display = "block";
-      if (dir > 0) {
+      leaf.classList.remove("hold");
+      if (!VIDEO && held && !single) {
+        if (dir > 0) {
+          front.style.transform = rot(0); front.style.opacity = "1";
+          back.style.transform = rot(0); back.style.opacity = a[0] ? "1" : "0";
+          slotL.style.opacity = "";
+          slotR.style.opacity = "";
+        } else {
+          back.style.transform = rot(0); back.style.opacity = a[0] ? "1" : "0";
+          front.style.transform = rot(0); front.style.opacity = a[1] ? "1" : "0";
+          slotR.style.opacity = "";
+          slotL.style.opacity = "";
+        }
+      } else if (dir > 0) {
         front.style.transform = rot(0); front.style.opacity = "1"; back.style.opacity = "0"; back.style.transform = rot(90);
+        slotR.style.opacity = "";
       } else {
         front.style.opacity = "0"; front.style.transform = rot(-90); back.style.opacity = "1"; back.style.transform = rot(0);
+        slotL.style.opacity = "";
       }
       return raf2();
     }).then(function () {
       if (gen !== turnGen) return;
       var opts = { duration: dur, easing: "cubic-bezier(.62,.04,.3,1)", fill: "both", direction: dir > 0 ? "normal" : "reverse" };
       var anims = [];
-      var ff = faceFrames(single);
-      anims.push(startTurnAnim(front, ff.front, opts));
-      if (!single) anims.push(startTurnAnim(back, ff.back, opts));
+      var heldTurn = !VIDEO && held && !single;
+      var incomingDone = Promise.resolve();
+      if (heldTurn) {
+        if (dir > 0) {
+          anims.push(startTurnAnim(front, [
+            { transform: rot(0), opacity: 1, offset: 0 },
+            { transform: rot(-90), opacity: 1, offset: 0.5 },
+            { transform: rot(-90), opacity: 0, offset: 0.5001 },
+            { transform: rot(-90), opacity: 0, offset: 1 },
+          ], { duration: dur, easing: "cubic-bezier(.62,.04,.3,1)", fill: "both" }));
+          incomingDone = new Promise(function (resolve) {
+            turnHalfTimer = setTimeout(function () {
+              turnHalfTimer = 0;
+              if (gen !== turnGen) { resolve(); return; }
+              slotL.style.opacity = "";
+              Promise.all([setPage(back, b[0], !b[0]), setPage(front, b[1], !b[1])]).then(function () {
+                if (gen !== turnGen) { resolve(); return; }
+                try { anims[0].cancel(); } catch (e) {}
+                front.style.transform = rot(0);
+                front.style.opacity = b[1] ? "1" : "0";
+                back.style.opacity = b[0] ? "1" : "0";
+                back.style.transform = rot(90);
+                var incoming = startTurnAnim(back, [
+                  { transform: rot(90), opacity: 1 },
+                  { transform: rot(0), opacity: 1 },
+                ], { duration: dur / 2, easing: "cubic-bezier(.62,.04,.3,1)", fill: "both" });
+                turnAnims.push(incoming);
+                return incoming.finished;
+              }).then(resolve, resolve);
+            }, dur / 2);
+          });
+        } else {
+          anims.push(startTurnAnim(back, [
+            { transform: rot(0), opacity: 1, offset: 0 },
+            { transform: rot(90), opacity: 1, offset: 0.5 },
+            { transform: rot(90), opacity: 0, offset: 0.5001 },
+            { transform: rot(90), opacity: 0, offset: 1 },
+          ], { duration: dur, easing: "cubic-bezier(.62,.04,.3,1)", fill: "both" }));
+          incomingDone = new Promise(function (resolve) {
+            turnHalfTimer = setTimeout(function () {
+              turnHalfTimer = 0;
+              if (gen !== turnGen) { resolve(); return; }
+              slotR.style.opacity = "";
+              Promise.all([setPage(front, b[1], !b[1]), setPage(back, b[0], !b[0])]).then(function () {
+                if (gen !== turnGen) { resolve(); return; }
+                try { anims[0].cancel(); } catch (e) {}
+                back.style.transform = rot(0);
+                back.style.opacity = b[0] ? "1" : "0";
+                front.style.opacity = b[1] ? "1" : "0";
+                front.style.transform = rot(-90);
+                var incoming = startTurnAnim(front, [
+                  { transform: rot(-90), opacity: 1 },
+                  { transform: rot(0), opacity: 1 },
+                ], { duration: dur / 2, easing: "cubic-bezier(.62,.04,.3,1)", fill: "both" });
+                turnAnims.push(incoming);
+                return incoming.finished;
+              }).then(resolve, resolve);
+            }, dur / 2);
+          });
+        }
+      } else {
+        var ff = faceFrames(single);
+        anims.push(startTurnAnim(front, ff.front, opts));
+        if (!single) anims.push(startTurnAnim(back, ff.back, opts));
+      }
       anims.push(startTurnAnim(front.querySelector(".sh"), FRAMES.front, opts));
       anims.push(startTurnAnim(back.querySelector(".sh"), FRAMES.back, opts));
       anims.push(startTurnAnim(slotR.querySelector(".cast"), FRAMES.castR, opts));
@@ -1385,31 +1518,14 @@
       slotPlan.forEach(function (s) { setPage(s[0], s[1]); });
       if (single) pg = to; else idx = to;
       updateArrows();
-      return Promise.all(anims.map(function (x) { return x.finished; })).then(function () {
+      return Promise.all(anims.map(function (x) { return x.finished.catch(function () {}); }).concat([incomingDone])).then(function () {
         if (gen !== turnGen) return;
-        // Paint the resting pages under the leaf first, then lay the leaf flat so it matches them.
-        return applyState().then(raf2).then(function () {
+        if (turnHalfTimer) { clearTimeout(turnHalfTimer); turnHalfTimer = 0; }
+        turnAnims.forEach(function (x) { try { if (x.commitStyles) x.commitStyles(); } catch (e) {} });
+        turnAnims.forEach(function (x) { try { x.cancel(); } catch (e) {} });
+        turnAnims = [];
+        return applyState().then(settleView).then(function () {
           if (gen !== turnGen) return;
-          if (single) {
-            front.style.transform = "none";
-            front.style.opacity = dir > 0 ? "0" : "1";
-          } else if (dir > 0) {
-            front.style.transform = rot(-90);
-            front.style.opacity = "0";
-            back.style.transform = "none";
-            back.style.opacity = "1";
-          } else {
-            front.style.transform = "none";
-            front.style.opacity = "1";
-            back.style.transform = rot(90);
-            back.style.opacity = "0";
-          }
-          anims.forEach(function (x) { try { x.cancel(); } catch (e) {} });
-          turnAnims = [];
-          return raf2();
-        }).then(function () {
-          if (gen !== turnGen) return;
-          hideLeaf();
           stackL.style.transition = stackR.style.transition = "";
           busy = false;
           afterTurnSongSync();
@@ -1473,8 +1589,7 @@
       suppressTurnsUntil = 0;
       idx = 0;
       pg = 0;
-      applyState().then(function () {
-        hideLeaf();
+      applyState().then(settleView).then(function () {
         book.classList.remove("fading");
         busy = false;
       });
@@ -1491,7 +1606,7 @@
     suppressTurnsUntil = 0;
     idx = 0;
     pg = 0;
-    applyState().then(afterTurnSongSync);
+    applyState().then(settleView).then(afterTurnSongSync);
   }
 
   function goToEnd() {
@@ -1504,7 +1619,7 @@
     suppressTurnsUntil = 0;
     idx = LAST;
     pg = TOTAL - 1;
-    applyState().then(afterTurnSongSync);
+    applyState().then(settleView).then(afterTurnSongSync);
   }
 
   var mobileZoomCtl = null;
