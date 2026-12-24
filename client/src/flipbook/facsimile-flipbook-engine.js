@@ -815,11 +815,38 @@
     window.top.location.href = LIBRARY;
   }
 
-  if (closeBtn) {
-    closeBtn.addEventListener("click", function (e) {
+  function closeControlFromEvent(e) {
+    var t = e.target;
+    if (t && t.nodeType === 3) t = t.parentElement;
+    if (t && t.closest && t.closest(".flipbook-close")) return t.closest(".flipbook-close");
+    if (typeof e.clientX === "number") {
+      var hit = document.elementFromPoint(e.clientX, e.clientY);
+      if (hit && hit.closest && hit.closest(".flipbook-close")) return hit.closest(".flipbook-close");
+    }
+    return null;
+  }
+  var closeArmed = false;
+  function requestClose(e) {
+    if (e) {
       e.preventDefault();
-      exitToLibrary();
+      e.stopPropagation();
+    }
+    if (closeArmed) return;
+    closeArmed = true;
+    exitToLibrary();
+    setTimeout(function () { closeArmed = false; }, 1200);
+  }
+  function onCloseActivate(e) {
+    if (!closeControlFromEvent(e)) return;
+    if (e.type === "pointerup" && e.button && e.button !== 0) return;
+    requestClose(e);
+  }
+  if (closeBtn) {
+    closeBtn.addEventListener("pointerdown", function (e) {
+      e.stopPropagation();
     });
+    document.addEventListener("pointerup", onCloseActivate, true);
+    document.addEventListener("click", onCloseActivate, true);
   }
 
   function abortTurn() {

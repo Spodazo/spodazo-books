@@ -58,6 +58,7 @@ test("desktop and landscape flip books keep a 2px top and bottom margin", async 
   assert.match(beThou, /ph = avail;/);
   assert.match(beThou, /var sideRoom = Math\.round\(btn \+ 40\)/);
   assert.match(css, /a\.viewport-close/);
+  assert.match(css, /touch-action:manipulation/);
   assert.match(css, /html\.mobile main/);
   assert.doesNotMatch(css, /--book-w:calc\(var\(--book-h\) \* 1\.6\)/);
 });
@@ -144,6 +145,8 @@ test("Willow’s title page keeps the author and date apart", async () => {
   assert.doesNotMatch(reader, /frame\.title=/);
   assert.match(runtime, /function updateArrows/);
   assert.match(runtime, /bindArrow/);
+  assert.match(runtime, /document\.addEventListener\('pointerup'/);
+  assert.match(runtime, /a\.reader-close/);
   assert.match(css, /\.book-frame \.arrow\.l\{right:calc\(100% \+ 26px\)\}/);
   assert.match(css, /\.arrow\.off\{opacity:0/);
 });

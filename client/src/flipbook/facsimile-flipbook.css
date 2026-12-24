@@ -119,6 +119,8 @@ body { background: var(--ground); color: #fff; }
   font: 600 26px/1 system-ui, sans-serif;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }

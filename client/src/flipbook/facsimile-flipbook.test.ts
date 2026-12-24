@@ -12,6 +12,8 @@ test("uploaded PDF flipbook engine has the Be Thou My Vision controls", async ()
   assert.match(engine, /attachFlipbookMobileZoom/);
   assert.match(engine, /wireFlipArrows\(arrL, arrR/);
   assert.match(engine, /spodazo-book-close/);
+  assert.match(engine, /document\.addEventListener\("pointerup", onCloseActivate, true\)/);
+  assert.match(css, /touch-action: manipulation/);
   assert.match(engine, /spodazo-reader-ready/);
   assert.match(engine, /Read again/);
   assert.match(engine, /function goToPageNumber/);

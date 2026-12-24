@@ -538,10 +538,22 @@ function animateLeaf(leaf,done,ms,onMid,back){
   timer=setTimeout(finish,dur+40);
 }
 var leavePending=false;
+function closeControlFromEvent(e){
+  var t=e.target;
+  if(t&&t.nodeType===3)t=t.parentElement;
+  var a=t&&t.closest&&t.closest('a.reader-close');
+  if(a)return a;
+  if(typeof e.clientX==='number'){
+    var hit=document.elementFromPoint(e.clientX,e.clientY);
+    return hit&&hit.closest&&hit.closest('a.reader-close');
+  }
+  return null;
+}
 function leaveLibrary(e){
-  var a=e.target.closest&&e.target.closest('a.reader-close');
+  var a=closeControlFromEvent(e);
   if(!a)return false;
   e.preventDefault();
+  if(e.stopPropagation)e.stopPropagation();
   if(leavePending)return true;
   leavePending=true;
   var href=a.getAttribute('href')||'/';
@@ -554,6 +566,11 @@ function leaveLibrary(e){
   window.setTimeout(function(){leavePending=false;},1200);
   return true;
 }
+document.addEventListener('pointerup',function(e){
+  if(e.button&&e.button!==0)return;
+  leaveLibrary(e);
+},true);
+document.addEventListener('click',function(e){leaveLibrary(e);},true);
 function show(n,ms,after){
   if(n<0)return;
   if(n>=pages.length)n=0;

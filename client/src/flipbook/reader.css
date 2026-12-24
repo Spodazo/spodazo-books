@@ -286,6 +286,8 @@ a.viewport-close{
   border-radius:50%;
   font:600 27px/1 Arial,sans-serif;
   text-decoration:none;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
 }
 html.mobile a.viewport-close{
   color:#203b2a;
