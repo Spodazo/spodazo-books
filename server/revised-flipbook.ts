@@ -2,9 +2,9 @@ import fs from "fs";
 import path from "path";
 import { usesStaticBundledFlipbook } from "../shared/bundled-flipbooks";
 import {
-  FACSIMILE_A4_RATIO,
   facsimileFlipbookTheme,
   facsimilePageLinks,
+  facsimilePageRatio,
   facsimilePageUrls,
   facsimileSpreads,
 } from "../shared/facsimile-flipbook";
@@ -44,7 +44,7 @@ export function revisedFlipbookDocument(book: PublicBook, libraryUrl = "/"): str
     title,
     pages,
     spreads: facsimileSpreads(pages.length),
-    ratio: FACSIMILE_A4_RATIO,
+    ratio: facsimilePageRatio(book),
     libraryUrl,
     pageLinks: facsimilePageLinks(book.pages || []),
   };

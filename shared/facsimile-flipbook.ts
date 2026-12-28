@@ -1,11 +1,19 @@
 import { usesStaticBundledFlipbook } from "./bundled-flipbooks";
 import { isOneLeafPdfPage } from "./page-layout";
 import { facsimilePageLinks } from "./pdf-index-links";
+import { usesStoryPageSize } from "./reader-pages";
 
 export { facsimilePageLinks } from "./pdf-index-links";
 
 /** A4 portrait height/width — same leaf ratio as Be Thou My Vision. */
 export const FACSIMILE_A4_RATIO = 842.16 / 595.44;
+
+/** Rudolph, Donkey, Restored, and Echoes of Storms: 228 ÷ 190. */
+export const FACSIMILE_STORY_RATIO = 228 / 190;
+
+export function facsimilePageRatio(book: { slug?: string | null; title?: string | null }): number {
+  return usesStoryPageSize(book) ? FACSIMILE_STORY_RATIO : FACSIMILE_A4_RATIO;
+}
 
 export const FLIPBOOK_NAVY = {
   ground: "#021b3f",

@@ -13,6 +13,19 @@ export function isDonkeyBook(book: { slug?: string | null; title?: string | null
   return /^donkey$/i.test(String(book.slug || "")) || /donkey nobody wanted/i.test(String(book.title || ""));
 }
 
+export function isRestoredBook(book: { slug?: string | null; title?: string | null }): boolean {
+  return /be-thou-my-vision/i.test(String(book.slug || "")) || /^restored$/i.test(String(book.title || "").trim());
+}
+
+export function isEchoesBook(book: { slug?: string | null; title?: string | null }): boolean {
+  return /echoes-of-storms/i.test(String(book.slug || "")) || /echoes of storms/i.test(String(book.title || ""));
+}
+
+/** Rudolph, Donkey, Restored, and Echoes of Storms share the 190 × 228 mm leaf. */
+export function usesStoryPageSize(book: { slug?: string | null; title?: string | null }): boolean {
+  return isRudolphBook(book) || isDonkeyBook(book) || isRestoredBook(book) || isEchoesBook(book);
+}
+
 function pageStoryText(page: BookPage): string {
   return [page.title, ...(page.paragraphs || []), ...bodyParagraphs(page.elements || [])]
     .join(" ")

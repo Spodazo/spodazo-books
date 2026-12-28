@@ -12,7 +12,7 @@ import {
 } from "@shared/page-layout";
 import { normalizePaperTexture, paperTextureUrl } from "@shared/paper";
 import { bookUsesFacsimilePrintPages } from "@shared/book-print-size";
-import { FACSIMILE_A4_RATIO } from "@shared/facsimile-flipbook";
+import { facsimilePageRatio } from "@shared/facsimile-flipbook";
 import { characterUrlFor, isWillowBook, visibleStoryPages } from "@shared/reader-pages";
 import type { BookPage } from "@shared/types";
 import { prepareWillowBookForPrint } from "@shared/willow-song-book";
@@ -296,16 +296,16 @@ async function renderLayout(layout: PageLayout, book: PublicBook, kind: "cover" 
   return { png, width: canvas.width, height: canvas.height };
 }
 
-function facsimileLeafPixelSize(): { width: number; height: number } {
+function facsimileLeafPixelSize(book: PublicBook): { width: number; height: number } {
   const width = 800;
-  return { width, height: Math.round(width * FACSIMILE_A4_RATIO) };
+  return { width, height: Math.round(width * facsimilePageRatio(book)) };
 }
 
 async function renderFacsimileLeaf(
   page: BookPage,
   book: PublicBook,
   paperPaint?: PaperPaint,
-  size = facsimileLeafPixelSize(),
+  size = facsimileLeafPixelSize(book),
 ): Promise<Rendered> {
   const url = page.fullPageUrl || page.imageUrl;
   if (!url) throw new Error("Missing facsimile page art");
@@ -514,7 +514,7 @@ async function renderBookPages(source: PublicBook) {
     edge: textureId === "deckle" ? await loadHtmlImage("/paper/deckle-edge.png").catch(() => null) : null,
   };
   const paper = book.pageBackground || DEFAULT_PAGE_BACKGROUND;
-  const leafSize = facsimile ? facsimileLeafPixelSize() : { width: 800, height: 1000 };
+  const leafSize = facsimile ? facsimileLeafPixelSize(book) : { width: 800, height: 1000 };
 
   if (facsimile && book.pages.length >= 2) {
     const leaves = await Promise.all(book.pages.map((page) => renderFacsimileLeaf(page, book, paperPaint, leafSize)));

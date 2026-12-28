@@ -5,9 +5,9 @@ import {detectStoryLayout} from './layout.js';
 pdfjs.GlobalWorkerOptions.workerSrc = workerURL;
 const toBlob = canvas => new Promise((resolve,reject) => canvas.toBlob(b=>b?resolve(b):reject(new Error('Image conversion failed')), 'image/jpeg', .91));
 /** Import in the admin, then persist blobs + manifest. Never render PDFs per visitor. */
-export async function importPDF(file, {mode='auto', signal, onProgress=()=>{}, maxPages=100, maxBytes=80*1024*1024,resourceBase=new URL(`${import.meta.env.BASE_URL}pdfjs/`,location.origin).href}={}) {
+export async function importPDF(file, {mode='auto', signal, onProgress=()=>{}, maxPages=240, maxBytes=120*1024*1024,resourceBase=new URL(`${import.meta.env.BASE_URL}pdfjs/`,location.origin).href}={}) {
   if (!(file instanceof Blob) || !file.size) throw new Error('Choose a PDF file.');
-  if (file.size > maxBytes) throw new Error('PDF exceeds the 80 MB import limit.');
+  if (file.size > maxBytes) throw new Error('PDF exceeds the 120 MB import limit.');
   const bytes = new Uint8Array(await file.arrayBuffer());
   const header = new TextDecoder().decode(bytes.slice(0,1024));
   if (!header.includes('%PDF-')) throw new Error('This file is not a PDF.');

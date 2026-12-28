@@ -4,9 +4,9 @@ import rudolphOverlayCss from "./rudolph-page-overlays.css?raw";
 import engine from "./facsimile-flipbook-engine.js?raw";
 import { escapeHTML as esc, safeURL } from "./layout.js";
 import {
-  FACSIMILE_A4_RATIO,
   facsimileFlipbookTheme,
   facsimilePageLinks,
+  facsimilePageRatio,
   facsimilePageUrls,
   facsimileSpreads,
 } from "@shared/facsimile-flipbook";
@@ -49,7 +49,7 @@ export function createFacsimileFlipbookDocument(book, { libraryUrl = "/", baseUr
     title,
     pages,
     spreads: facsimileSpreads(pages.length),
-    ratio: FACSIMILE_A4_RATIO,
+    ratio: facsimilePageRatio(book),
     libraryUrl,
     pageLinks: facsimilePageLinks(book.pages || []),
     singAlong,

@@ -81,7 +81,7 @@ const upload = multer({
       disk._removeFile(req, file, cb);
     },
   },
-  limits: { fileSize: 80 * 1024 * 1024 },
+  limits: { fileSize: 120 * 1024 * 1024 },
 });
 
 function filenameFromUrl(value: string): string {

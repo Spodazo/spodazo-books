@@ -1,10 +1,15 @@
 import { usesStaticBundledFlipbook } from "./bundled-flipbooks";
 import { FACSIMILE_A4_RATIO, shouldUseFacsimileFlipbook } from "./facsimile-flipbook";
 import { isOneLeafPdfPage } from "./page-layout";
+import { usesStoryPageSize } from "./reader-pages";
 import type { PublicBook } from "./types";
 
 /** ISO A4 portrait width — facsimile PDF pages and bundled flipbook JPEGs. */
 export const FACSIMILE_PAGE_WIDTH_MM = 210;
+
+/** Rudolph, Donkey, Restored, and Echoes of Storms. */
+export const STORY_PAGE_WIDTH_MM = 190;
+export const STORY_PAGE_HEIGHT_MM = 228;
 
 /** Layout story pages in `downloadStandardBookPdf` (480×600 pt). */
 export const LAYOUT_PAGE_WIDTH_PT = 480;
@@ -33,8 +38,11 @@ export function bookUsesFacsimilePrintPages(
 }
 
 export function bookPrintPageDimensionsMm(
-  book: Pick<PublicBook, "slug" | "pdf" | "pdfUrl" | "pages">,
+  book: Pick<PublicBook, "slug" | "title" | "pdf" | "pdfUrl" | "pages">,
 ): BookPrintPageDimensionsMm {
+  if (usesStoryPageSize(book)) {
+    return { widthMm: STORY_PAGE_WIDTH_MM, heightMm: STORY_PAGE_HEIGHT_MM };
+  }
   if (bookUsesFacsimilePrintPages(book)) {
     const widthMm = FACSIMILE_PAGE_WIDTH_MM;
     return { widthMm, heightMm: widthMm * FACSIMILE_A4_RATIO };
@@ -46,7 +54,7 @@ export function bookPrintPageDimensionsMm(
 }
 
 export function scaleBookPrintPageDimensionsMm(
-  book: Pick<PublicBook, "slug" | "pdf" | "pdfUrl" | "pages">,
+  book: Pick<PublicBook, "slug" | "title" | "pdf" | "pdfUrl" | "pages">,
   pageWidthMm: number,
 ): BookPrintPageDimensionsMm {
   const base = bookPrintPageDimensionsMm(book);

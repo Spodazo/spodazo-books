@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  FACSIMILE_A4_RATIO,
+  FACSIMILE_STORY_RATIO,
   facsimileFlipbookTheme,
+  facsimilePageRatio,
   facsimileSpreads,
   FLIPBOOK_NAVY,
   isFacsimileFlipbookListItem,
@@ -85,6 +88,14 @@ test("library cards treat a pdfUrl as a facsimile flipbook", () => {
     true,
   );
   assert.equal(isFacsimileFlipbookListItem({ slug: "willow", pdfUrl: "" }), false);
+});
+
+test("story-size books use the 190 × 228 mm leaf ratio", () => {
+  assert.equal(facsimilePageRatio({ slug: "Rudolph", title: "Rudolph" }), FACSIMILE_STORY_RATIO);
+  assert.equal(facsimilePageRatio({ slug: "Donkey", title: "A Donkey Nobody Wanted" }), FACSIMILE_STORY_RATIO);
+  assert.equal(facsimilePageRatio({ slug: "Be-Thou-My-Vision", title: "Restored" }), FACSIMILE_STORY_RATIO);
+  assert.equal(facsimilePageRatio({ slug: "echoes-of-storms-songbook", title: "Echoes of Storms" }), FACSIMILE_STORY_RATIO);
+  assert.equal(facsimilePageRatio({ slug: "song-folio", title: "Song Folio" }), FACSIMILE_A4_RATIO);
 });
 
 test("facsimileFlipbookTheme uses navy when the book still has story-desk defaults", () => {

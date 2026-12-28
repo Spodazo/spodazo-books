@@ -15,8 +15,8 @@ import { detectPdfIndexLinks, type PdfIndexPageInput, type PageJumpLink } from "
 import { imagesDir, revisionPageFileName, writeExclusiveFile } from "./paths";
 import { imageUrl, pdfUrl } from "./media";
 
-const MAX_PAGES = 180;
-const MAX_BYTES = 80 * 1024 * 1024;
+const MAX_PAGES = 240;
+const MAX_BYTES = 120 * 1024 * 1024;
 
 export type ImportedPdfPage = {
   id: string;
@@ -159,7 +159,7 @@ export async function importPdfOnServer(
   revision = "",
 ): Promise<{ book: ImportedPdfBook; pdfAsset: string }> {
   const stat = await fs.stat(pdfPath);
-  if (stat.size > MAX_BYTES) throw new Error("PDF exceeds the 80 MB import limit.");
+  if (stat.size > MAX_BYTES) throw new Error("PDF exceeds the 120 MB import limit.");
   const bytes = new Uint8Array(await fs.readFile(pdfPath));
   const header = new TextDecoder().decode(bytes.slice(0, 1024));
   if (!header.includes("%PDF-")) throw new Error("This file is not a PDF.");

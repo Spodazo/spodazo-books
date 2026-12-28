@@ -7,9 +7,9 @@ import { ensureMobileEdition } from "./mobile-songbook";
 import { applyReplacementPdf, enqueuePdfReplace } from "./replace-book-pdf";
 import type { BookStore } from "./storage";
 
-/** Restored songbook, rebuilt from the album that used to be called Be Thou My Vision. */
-export const RESTORED_SONGBOOK_SHA256 = "83836e409df0a3a1778b4407de1053d689cd051644155e53ec2dd21001f2255a";
-export const RESTORED_MOBILE_SHA256 = "7be08a336036d394b4ea31f4e1eaef834970b248b5a26dbb9c7e4fd8d9beb1b5";
+/** Restored songbook, rebuilt from the live album at the 190 × 228 mm leaf. */
+export const RESTORED_SONGBOOK_SHA256 = "84566e153943ad5265f7c8afe1098ac76bb27d097718f6db28d5fa67a3437d32";
+export const RESTORED_MOBILE_SHA256 = "982cbe371f654c60d8dbd914a654d994bcffb917090690d0b01c5ba074f6d44c";
 
 const BOOK_SLUG = "Be-Thou-My-Vision";
 
