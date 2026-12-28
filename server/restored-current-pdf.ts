@@ -8,8 +8,8 @@ import { applyReplacementPdf, enqueuePdfReplace } from "./replace-book-pdf";
 import type { BookStore } from "./storage";
 
 /** Restored songbook, rebuilt from the live album at the 190 × 228 mm leaf. */
-export const RESTORED_SONGBOOK_SHA256 = "84566e153943ad5265f7c8afe1098ac76bb27d097718f6db28d5fa67a3437d32";
-export const RESTORED_MOBILE_SHA256 = "982cbe371f654c60d8dbd914a654d994bcffb917090690d0b01c5ba074f6d44c";
+export const RESTORED_SONGBOOK_SHA256 = "88958659695ff274bb6a8e17e9d2ebd73cc37662b6de55ebbf9a907474bb7e0d";
+export const RESTORED_MOBILE_SHA256 = "9c3fb5cf5cd7d943726ec5825c941ace98ee354a0b120b88f1f9ace6efc1c21a";
 
 const BOOK_SLUG = "Be-Thou-My-Vision";
 

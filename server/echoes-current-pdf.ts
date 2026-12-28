@@ -8,8 +8,8 @@ import { applyReplacementPdf, enqueuePdfReplace } from "./replace-book-pdf";
 import type { BookStore } from "./storage";
 
 /** Echoes of Storms songbook rebuilt from the live album at the 190 × 228 mm leaf. */
-export const ECHOES_SONGBOOK_SHA256 = "1a706b49414b4852e1de9d817f71dde8b7a476b335b6cba21977e9924319c4c9";
-export const ECHOES_MOBILE_SHA256 = "a94ea1a3810d3dd0cc70b258dda848101caf402912b424bad7ee4bdac0a20ea0";
+export const ECHOES_SONGBOOK_SHA256 = "06b3b02b195f21a9dd3788ab9575a3c90038b5f84c61cb4a54b65eb78b15cd46";
+export const ECHOES_MOBILE_SHA256 = "d38dfe8b8aba6be3a29f1e7bba0ee31bca55b225ccbb311e747fc968bd2ff9ab";
 
 export function bundledEchoesPdfPath(): string {
   return path.resolve(process.cwd(), "media/pdfs/echoes-of-storms-songbook.pdf");
